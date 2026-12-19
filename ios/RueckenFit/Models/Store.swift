@@ -56,6 +56,19 @@ final class Store {
         guard let data = try? Data(contentsOf: fileURL) else { return }
         entries = (try? JSONDecoder().decode([String: DayEntry].self, from: data)) ?? [:]
         backfillHipMachines()
+        backfillYoga()
+    }
+
+    /// Einmalig: Yoga am 15.–19. Dezember 2026 schon gemacht
+    private func backfillYoga() {
+        let flag = "nachtrag-yoga"
+        guard !UserDefaults.standard.bool(forKey: flag) else { return }
+        UserDefaults.standard.set(true, forKey: flag)
+        guard !entries.values.contains(where: { $0.done.contains("yoga") }) else { return }
+        for key in ["2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19"] {
+            entries[key, default: DayEntry()].done.append("yoga")
+        }
+        save()
     }
 
     /// Einmalig: Adduktoren- und Abduktoren-Maschine wurden schon je 5-mal gemacht –

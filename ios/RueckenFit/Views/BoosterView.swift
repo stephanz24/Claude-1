@@ -53,7 +53,7 @@ struct BoosterCard: View {
                     .foregroundStyle(.secondary)
             }
 
-            Text("Der Booster zeigt, wie regelmäßig Du in den letzten zwei Wochen trainiert hast – die letzten Tage zählen am meisten. \(Catalog.goodMin) von \(Catalog.required.count) Übungen oder Pilates = voller Tag, weniger zählt anteilig, Indoor Cycling und Gehen geben einen Bonus. Pausen lassen den Muskel schrumpfen.")
+            Text("Der Booster zeigt, wie regelmäßig Du in den letzten zwei Wochen trainiert hast – die letzten Tage zählen am meisten. \(Catalog.goodMin) von \(Catalog.required.count) Übungen oder Pilates = voller Tag, weniger zählt anteilig, Indoor Cycling, Gehen und Yoga geben einen Bonus. Pausen lassen den Muskel schrumpfen.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .padding(.top, 12)

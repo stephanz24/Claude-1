@@ -864,6 +864,7 @@ const EXERCISES = [
   { id: "pilates",          name: "Pilates Workout", workout: true },
   { id: "cycling",          name: "Indoor Cycling", workout: true, optional: true, hint: "extra – zählt nicht zum Tages-Soll" },
   { id: "gehen",            name: "Nordic Walking / Wandern / strammes Gehen", workout: true, optional: true, hint: "mind. 30 Minuten – extra, zählt nicht zum Tages-Soll" },
+  { id: "yoga",             name: "Yoga", workout: true, optional: true, hint: "extra – zählt nicht zum Tages-Soll" },
 ];
 const REQUIRED = EXERCISES.filter(ex => !ex.optional);
 const FACTORS = [
@@ -904,6 +905,7 @@ const ICONS = {
   pilates:          { cat: "workout", head: [8, 6.5], d: "M9 8.5 L12 15 L19.5 8.5 M9.5 10 L16 7 M5 17.5 L20 17.5" },
   cycling:          { cat: "workout", head: [14.5, 4.5], d: "M11 10 L15 7 M14.5 7.8 L17.5 9.5 M11 10 L14 13.5 L14 17 M9 10 L13 10 M17.5 9.5 L17 12 M8 19.5 L20 19.5 M17 15 Q20 15 20 17.5 Q20 19.5 17 19.5 Q14 19.5 14 17.5 Q14 15 17 15" },
   gehen:            { cat: "workout", head: [12, 4.5], d: "M12 7 L11 13 L8 19.5 M11 13 L15 19.5 M12 8.5 L15.5 11.5 M12 8.5 L8.5 10.5 M15.5 11.5 L19 20" },
+  yoga:             { cat: "workout", head: [12, 7.4], d: "M12 10.5 L8.5 6 L11.2 2.8 M12 10.5 L15.5 6 L12.8 2.8 M12 10 L12 15.5 L12 21 M12 15.5 L16 17 L12.6 18.6 M6 21.5 L18 21.5" },
 };
 
 /* Rundes Symbol mit Kategorie-Farbe */
@@ -960,6 +962,21 @@ try { data = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { da
     const days = Object.keys(data).filter(k => k < "2026-11-20" && data[k] && Array.isArray(data[k].done) && data[k].done.includes("beinpresse")).sort().slice(-5);
     days.forEach(k => { data[k].done.push("adduktoren", "abduktoren"); });
     if (days.length) save();
+  }
+  try { localStorage.setItem(FLAG, "1"); } catch (e) {}
+})();
+/* Einmalig: Yoga am 15.–19. Dezember 2026 schon gemacht */
+(function backfillYoga() {
+  const FLAG = "rueckenfit-nachtrag-yoga";
+  try { if (localStorage.getItem(FLAG)) return; } catch (e) { return; }
+  const known = Object.values(data).some(e => e && Array.isArray(e.done) && e.done.includes("yoga"));
+  if (!known) {
+    ["2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19"].forEach(k => {
+      if (!data[k]) data[k] = { done: [], feel: null, factors: [] };
+      if (!Array.isArray(data[k].done)) data[k].done = [];
+      data[k].done.push("yoga");
+    });
+    save();
   }
   try { localStorage.setItem(FLAG, "1"); } catch (e) {}
 })();
@@ -1716,7 +1733,7 @@ function bfSetState(s) {
 document.getElementById("boosterHint").textContent =
   "Der Booster zeigt, wie regelmäßig Du in den letzten zwei Wochen trainiert hast – die letzten Tage zählen am meisten. " +
   GOOD_MIN + " von " + REQUIRED.length + " Übungen oder Pilates = voller Tag, weniger zählt anteilig, " +
-  "Indoor Cycling und Gehen geben einen Bonus. Pausen lassen den Muskel schrumpfen.";
+  "Indoor Cycling, Gehen und Yoga geben einen Bonus. Pausen lassen den Muskel schrumpfen.";
 
 function renderBooster() {
   const { power, streak, todayGain, yesterdayChange } = computeBooster();
@@ -2489,6 +2506,7 @@ const MUSCLE_MAP = {
   pilates:          { tiefbauch: 1, bauch: 1, schraeg: 0.5, unterer_ruecken: 0.5, gesaess: 0.5, huefte_aussen: 0.3, adduktoren: 0.3, schultern: 0.3 },
   cycling:          { quadrizeps: 1, waden: 0.5, gesaess: 0.5, beinrueckseite: 0.5, hueftbeuger: 0.3 },
   gehen:            { waden: 1, gesaess: 0.5, quadrizeps: 0.5, beinrueckseite: 0.5, hueftbeuger: 0.3, schultern: 0.3, arme: 0.3 },
+  yoga:             { tiefbauch: 0.5, schultern: 0.5, gesaess: 0.5, unterer_ruecken: 0.5, beinrueckseite: 0.3, hueftbeuger: 0.3, adduktoren: 0.3 },
   beinheben_hinten: { gesaess: 1, beinrueckseite: 0.5 },
   beinheben_seite:  { huefte_aussen: 1, gesaess: 0.5 },
 };
