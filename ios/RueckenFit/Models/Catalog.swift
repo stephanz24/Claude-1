@@ -43,6 +43,7 @@ enum Catalog {
         Exercise(id: "cycling", name: "Indoor Cycling", hint: "extra – zählt nicht zum Tages-Soll", isWorkout: true, isOptional: true),
         Exercise(id: "gehen", name: "Nordic Walking / Wandern / strammes Gehen", hint: "mind. 30 Minuten – extra, zählt nicht zum Tages-Soll", isWorkout: true, isOptional: true),
         Exercise(id: "yoga", name: "Yoga", hint: "extra – zählt nicht zum Tages-Soll", isWorkout: true, isOptional: true),
+        Exercise(id: "stretching", name: "Stretching", hint: "extra – zählt nicht zum Tages-Soll", isWorkout: true, isOptional: true),
     ]
 
     static let required: [Exercise] = exercises.filter { !$0.isOptional }
@@ -101,6 +102,7 @@ enum Catalog {
         "cycling": IconSpec(category: .workout, head: CGPoint(x: 14.5, y: 4.5), line: "M11 10 L15 7 M14.5 7.8 L17.5 9.5 M11 10 L14 13.5 L14 17 M9 10 L13 10 M17.5 9.5 L17 12 M8 19.5 L20 19.5 M17 15 Q20 15 20 17.5 Q20 19.5 17 19.5 Q14 19.5 14 17.5 Q14 15 17 15"),
         "gehen": IconSpec(category: .workout, head: CGPoint(x: 12, y: 4.5), line: "M12 7 L11 13 L8 19.5 M11 13 L15 19.5 M12 8.5 L15.5 11.5 M12 8.5 L8.5 10.5 M15.5 11.5 L19 20"),
         "yoga": IconSpec(category: .workout, head: CGPoint(x: 12, y: 7.4), line: "M12 10.5 L8.5 6 L11.2 2.8 M12 10.5 L15.5 6 L12.8 2.8 M12 10 L12 15.5 L12 21 M12 15.5 L16 17 L12.6 18.6 M6 21.5 L18 21.5"),
+        "stretching": IconSpec(category: .dehnen, head: CGPoint(x: 9.8, y: 15.4), line: "M15.5 8 L15.5 20.5 M15.5 8 L11.2 13.2 M11.6 12.6 L14.2 20 M6.5 21 L20 21"),
     ]
 
     // MARK: Serien-Belohnung

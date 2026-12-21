@@ -12,8 +12,8 @@ installieren kannst. Kein App Store, kein Account, keine Kosten.
   Planke, Seitplanke, Großer Käfer, Sit-ups, Beinheben in Bauchlage, Superman,
   Kniebeugen, Beinpresse, Adduktoren- und Abduktoren-Maschine, Beindrehen in Seitenlage (Thera-Band), Schulterbrücke – plus
   die Workouts
-  Pilates, Indoor Cycling, Nordic Walking / Wandern / strammes Gehen und Yoga
-  (mind. 30 Minuten) – Cycling, Gehen und Yoga zählen als Extra nicht zum
+  Pilates, Indoor Cycling, Nordic Walking / Wandern / strammes Gehen, Yoga und Stretching
+  (mind. 30 Minuten) – Cycling, Gehen, Yoga und Stretching zählen als Extra nicht zum
   Tages-Soll
 - **Booster-Bühne:** Ein animiertes Comic-Männchen lebt auf einer kleinen
   Bühne: Es läuft herum, macht Kniebeugen, Hampelmänner, Curls, tanzt,
@@ -24,7 +24,7 @@ installieren kannst. Kein App Store, kein Account, keine Kosten.
   Medaille 9, Krone 10), damit es auch zwischen 7 und 9 sichtbar
   weiterwächst. Der Booster (0–10) ist ein gewichteter Schnitt der
   letzten 14 Tage: 10 Übungen oder Pilates = voller Tag, weniger zählt
-  anteilig, Cycling, Gehen und Yoga geben einen Bonus. Pausen lassen den
+  anteilig, Cycling, Gehen, Yoga und Stretching geben einen Bonus. Pausen lassen den
   Muskel wieder schrumpfen. Bei „Bewegung reduzieren“ steht das
   Männchen still
 - **Muskel-Karte:** In der Übersicht zeigt ein Körper (vorne und hinten),

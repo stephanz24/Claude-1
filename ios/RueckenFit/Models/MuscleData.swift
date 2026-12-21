@@ -50,6 +50,7 @@ enum Muscles {
         "cycling": ["quadrizeps": 1.0, "waden": 0.5, "gesaess": 0.5, "beinrueckseite": 0.5, "hueftbeuger": 0.3],
         "gehen": ["waden": 1.0, "gesaess": 0.5, "quadrizeps": 0.5, "beinrueckseite": 0.5, "hueftbeuger": 0.3, "schultern": 0.3, "arme": 0.3],
         "yoga": ["tiefbauch": 0.5, "schultern": 0.5, "gesaess": 0.5, "unterer_ruecken": 0.5, "beinrueckseite": 0.3, "hueftbeuger": 0.3, "adduktoren": 0.3],
+        "stretching": ["beinrueckseite": 0.3, "hueftbeuger": 0.3, "adduktoren": 0.3, "unterer_ruecken": 0.3, "schultern": 0.3],
         "beinheben_hinten": ["gesaess": 1.0, "beinrueckseite": 0.5],
         "beinheben_seite": ["huefte_aussen": 1.0, "gesaess": 0.5],
     ]
