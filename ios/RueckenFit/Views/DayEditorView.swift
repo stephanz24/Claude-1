@@ -26,8 +26,9 @@ struct DayEditorView: View {
 
                     SectionLabel("Notizen zum Tag")
                     FactorChips(key: key)
+                    StandField(key: key)
 
-                    Text("\(entry.requiredDone) von \(Catalog.required.count) Übungen · " +
+                    Text("\(entry.requiredDone(for: key)) von \(Catalog.requiredTotal(key)) Übungen · " +
                          (store.isGoodDay(key) ? "zählt voll für den Booster"
                           : "zählt zu \(Int((store.dayCredit(key) * 100).rounded())) % für den Booster"))
                         .font(.footnote)
@@ -37,6 +38,7 @@ struct DayEditorView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
             }
+            .scrollDismissesKeyboard(.interactively)
             .background(Theme.background)
             .navigationTitle(DayKey.longText(date) + (isToday ? " · Heute" : ""))
             .navigationBarTitleDisplayMode(.inline)

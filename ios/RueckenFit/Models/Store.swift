@@ -39,6 +39,25 @@ final class Store {
         }
     }
 
+    /// Stehzeit setzen; nil löscht den Wert
+    func setStandMin(_ value: Int?, on key: String) {
+        update(key) { e in e.standMin = value }
+    }
+
+    /// Wochenziel: Ø der letzten 7 Tage (bis heute, nur Tage mit Eintrag) + 10 %, aufgerundet
+    struct StandWeek {
+        let average: Double
+        let days: Int
+        var goal: Int { Int((average * 1.1 - 1e-9).rounded(.up)) }
+    }
+
+    func standWeek() -> StandWeek? {
+        let today = DayKey.date(todayKey) ?? Date()
+        let values = (0..<7).compactMap { entries[DayKey.key(DayKey.shift(today, days: -$0))]?.standMin }
+        guard !values.isEmpty else { return nil }
+        return StandWeek(average: Double(values.reduce(0, +)) / Double(values.count), days: values.count)
+    }
+
     func toggleFactor(_ id: String, on key: String) {
         update(key) { e in
             if let i = e.factors.firstIndex(of: id) { e.factors.remove(at: i) } else { e.factors.append(id) }
@@ -54,9 +73,17 @@ final class Store {
 
     private func load() {
         guard let data = try? Data(contentsOf: fileURL) else { return }
+        copyBeforeRebuild(data)
         entries = (try? JSONDecoder().decode([String: DayEntry].self, from: data)) ?? [:]
         backfillHipMachines()
         backfillYoga()
+    }
+
+    /// Einmalig beim Umbau (neue Übungsliste, Stehzeit): unveränderte Kopie der Datei ablegen
+    private func copyBeforeRebuild(_ data: Data) {
+        let copy = fileURL.deletingLastPathComponent().appendingPathComponent("rueckenfit-kopie-vor-umbau.json")
+        guard !FileManager.default.fileExists(atPath: copy.path) else { return }
+        try? data.write(to: copy, options: .atomic)
     }
 
     /// Einmalig: Yoga am 15.–19. Dezember 2026 schon gemacht
@@ -105,7 +132,7 @@ final class Store {
         guard let e = entries[key] else { return 0 }
         if e.done.contains("pilates") { return 1 }
         let extras = Catalog.exercises.filter { $0.isOptional && e.done.contains($0.id) }.count
-        let share = Double(e.requiredDone) / Double(Catalog.goodMin)
+        let share = Double(e.requiredDone(for: key)) / Double(Catalog.goodMin)
         return min(1, share + Store.extraBonus * Double(extras))
     }
 

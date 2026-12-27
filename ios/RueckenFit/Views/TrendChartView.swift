@@ -15,6 +15,7 @@ struct TrendPoint: Identifiable {
     let feel: Double?
     let share: Double        // Anteil erledigter Pflicht-Übungen 0 … 1
     let doneCount: Int
+    var total: Int = 0       // Tages-Soll an diesem Tag (Monatsansicht)
     let feelDays: Int
     let isFuture: Bool
     var segment: Int = 0     // Linienabschnitt – Lücken werden nicht überbrückt
@@ -25,6 +26,7 @@ struct TrendChartCard: View {
     @Environment(Store.self) private var store
     @State private var range: TrendRange = .month
     @State private var selectedIndex: Int? = nil
+    @State private var standSelected: Int? = nil
 
     var body: some View {
         let points = makePoints()
@@ -39,7 +41,7 @@ struct TrendChartCard: View {
             }
             .pickerStyle(.segmented)
             .padding(.bottom, 10)
-            .onChange(of: range) { _, _ in selectedIndex = nil }
+            .onChange(of: range) { _, _ in selectedIndex = nil; standSelected = nil }
 
             if measured.isEmpty {
                 Text("Noch keine Gefühls-Werte in diesem Zeitraum.\nTippe oben im Kalender einen Tag an, um ihn nachzutragen.")
@@ -73,7 +75,190 @@ struct TrendChartCard: View {
                 .foregroundStyle(.secondary)
                 .padding(.top, 10)
             }
+
+            Divider().padding(.vertical, 14)
+            standSection()
         }
+    }
+
+    // MARK: - Stehzeit
+
+    private struct StandPoint: Identifiable {
+        let id: Int
+        let axisLabel: String
+        let title: String
+        let value: Double?
+        let days: Int
+    }
+
+    private func standPoints() -> [StandPoint] {
+        let today = store.todayKey
+        if range == .year {
+            let thisMonth = DayKey.startOfMonth(Date())
+            return (0..<12).map { i in
+                let start = DayKey.shiftMonth(thisMonth, by: i - 11)
+                let comps = DayKey.calendar.dateComponents([.year, .month], from: start)
+                var sum = 0, count = 0
+                for day in 1...DayKey.daysInMonth(start) {
+                    let key = DayKey.key(DayKey.shift(start, days: day - 1))
+                    if key > today { break }
+                    if let v = store.entries[key]?.standMin { sum += v; count += 1 }
+                }
+                let name = Catalog.months[(comps.month ?? 1) - 1]
+                return StandPoint(id: i + 1, axisLabel: String(name.prefix(3)), title: name + " " + String(comps.year ?? 0),
+                                  value: count > 0 ? Double(sum) / Double(count) : nil, days: count)
+            }
+        }
+        return (1...DayKey.daysInMonth(monthStart)).map { day in
+            let date = DayKey.shift(monthStart, days: day - 1)
+            let v = store.entries[DayKey.key(date)]?.standMin
+            return StandPoint(id: day, axisLabel: String(day), title: DayKey.headerText(date),
+                              value: v.map(Double.init), days: v == nil ? 0 : 1)
+        }
+    }
+
+    @ViewBuilder
+    private func standSection() -> some View {
+        let points = standPoints()
+        let values = points.compactMap(\.value)
+        let week = store.standWeek()
+        let goalText = week.map { "Wochenziel \($0.goal) Min. (Ø der letzten 7 Tage " + $0.average.germanMinutes + " Min. + 10 %)" } ?? ""
+
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Stehen am Stück").font(.subheadline.weight(.semibold))
+            Text("Minuten ohne Nachwehen – gleicher Zeitraum wie oben")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+
+        if values.isEmpty {
+            Text("Noch keine Stehzeiten in diesem Zeitraum.\nTrag sie unter „Zum Tag notieren“ ein oder tippe oben einen Tag an.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 18)
+            if !goalText.isEmpty {
+                Text(goalText).font(.footnote).foregroundStyle(.secondary)
+            }
+        } else {
+            let avg = values.reduce(0, +) / Double(values.count)
+            let maxV = max(values.max() ?? 0, Double(week?.goal ?? 0), 10)
+            let top = [10.0, 20, 30, 40, 60, 90, 120, 180, 240, 360, 480, 720, 1440].first { $0 >= maxV } ?? maxV
+            let n = points.count
+            let ticks: [Double] = range == .year ? points.map { Double($0.id) } : stride(from: 1, through: n, by: 7).map { Double($0) }
+
+            Text(standInfo(points: points, values: values, avg: avg, goalText: goalText))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(minHeight: 34, alignment: .top)
+                .padding(.top, 6)
+
+            Chart {
+                ForEach(points.filter { $0.value != nil }) { p in
+                    RectangleMark(
+                        xStart: .value("von", Double(p.id) - 0.38),
+                        xEnd: .value("bis", Double(p.id) + 0.38),
+                        yStart: .value("unten", 0.0),
+                        yEnd: .value("Minuten", p.value ?? 0)
+                    )
+                    .foregroundStyle(Theme.stand)
+                    .cornerRadius(2)
+                }
+                RuleMark(y: .value("Durchschnitt", avg))
+                    .foregroundStyle(Color.secondary.opacity(0.7))
+                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                    .annotation(position: .bottom, alignment: .trailing) {
+                        Text("Ø " + avg.germanMinutes).font(.caption2).foregroundStyle(.secondary)
+                    }
+                if let week {
+                    RuleMark(y: .value("Wochenziel", Double(week.goal)))
+                        .foregroundStyle(Theme.green)
+                        .lineStyle(StrokeStyle(lineWidth: 1.5))
+                        .annotation(position: .top, alignment: .trailing) {
+                            Text("Ziel \(week.goal)").font(.caption2.weight(.bold)).foregroundStyle(Theme.green)
+                        }
+                }
+                if let sel = standSelected {
+                    RuleMark(x: .value("Auswahl", Double(sel)))
+                        .foregroundStyle(Color.secondary)
+                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 2]))
+                }
+            }
+            .chartYScale(domain: 0...top)
+            .chartXScale(domain: 0.5...(Double(n) + 0.5))
+            .chartYAxis {
+                AxisMarks(position: .leading, values: [0, top / 2, top]) { _ in
+                    AxisGridLine()
+                    AxisValueLabel()
+                }
+            }
+            .chartXAxis {
+                AxisMarks(values: ticks) { value in
+                    AxisValueLabel {
+                        if let v = value.as(Double.self), let p = points.first(where: { $0.id == Int(v.rounded()) }) {
+                            Text(p.axisLabel)
+                        }
+                    }
+                }
+            }
+            .chartOverlay { proxy in
+                GeometryReader { geo in
+                    Rectangle()
+                        .fill(Color.clear)
+                        .contentShape(Rectangle())
+                        .gesture(
+                            DragGesture(minimumDistance: 0)
+                                .onChanged { g in
+                                    guard let frame = proxy.plotFrame else { return }
+                                    let x = g.location.x - geo[frame].origin.x
+                                    if let v: Double = proxy.value(atX: x) {
+                                        standSelected = min(max(1, Int(v.rounded())), n)
+                                    }
+                                }
+                                .onEnded { _ in standSelected = nil }
+                        )
+                }
+            }
+            .frame(height: 140)
+
+            HStack(spacing: 14) {
+                HStack(spacing: 6) {
+                    RoundedRectangle(cornerRadius: 3).fill(Theme.stand).frame(width: 10, height: 10)
+                    Text("Minuten")
+                }
+                HStack(spacing: 6) {
+                    Rectangle().fill(Color.secondary).frame(width: 12, height: 1)
+                    Text("Durchschnitt")
+                }
+                HStack(spacing: 6) {
+                    Rectangle().fill(Theme.green).frame(width: 12, height: 2)
+                    Text("Wochenziel")
+                }
+            }
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+            .padding(.top, 10)
+        }
+    }
+
+    private func standInfo(points: [StandPoint], values: [Double], avg: Double, goalText: String) -> String {
+        if let sel = standSelected, let p = points.first(where: { $0.id == sel }) {
+            guard let v = p.value else { return p.title + " · keine Stehzeit" }
+            if range == .year {
+                return p.title + " · Ø " + v.germanMinutes + " Min. aus \(p.days) " + (p.days == 1 ? "Tag" : "Tagen")
+            }
+            return p.title + " · \(Int(v)) Min. am Stück"
+        }
+        var text = "Ø " + avg.germanMinutes + " Min. "
+        if range == .year {
+            text += "über \(values.count) " + (values.count == 1 ? "Monat" : "Monate")
+        } else {
+            text += "an \(values.count) " + (values.count == 1 ? "Tag" : "Tagen") + " · längste \(Int(values.max() ?? 0)) Min."
+        }
+        return goalText.isEmpty ? text : text + " · " + goalText
     }
 
     // MARK: - Diagramm
@@ -171,7 +356,6 @@ struct TrendChartCard: View {
     // MARK: - Texte
 
     private func infoText(points: [TrendPoint], measured: [TrendPoint], avg: Double?) -> String {
-        let total = Catalog.required.count
         if let sel = selectedIndex, let p = points.first(where: { $0.id == sel }) {
             if range == .year {
                 let feelPart: String
@@ -180,11 +364,11 @@ struct TrendChartCard: View {
                 } else {
                     feelPart = "kein Gefühls-Wert"
                 }
-                let perDay = Int((p.share * Double(total)).rounded())
-                return p.title + " · " + feelPart + " · Ø \(perDay) von \(total) Übungen pro Tag"
+                let percent = Int((p.share * 100).rounded())
+                return p.title + " · " + feelPart + " · Ø \(percent) % der Übungen pro Tag"
             }
             let feelPart = p.feel.map { "Gefühl \(Int($0)) von 10" } ?? "kein Gefühls-Wert"
-            return p.title + " · " + feelPart + " · \(p.doneCount) von \(total) Übungen"
+            return p.title + " · " + feelPart + " · \(p.doneCount) von \(p.total) Übungen"
         }
         guard let avg else { return "" }
         let values = measured.compactMap { $0.feel }
@@ -221,14 +405,16 @@ struct TrendChartCard: View {
             let date = DayKey.shift(monthStart, days: day - 1)
             let key = DayKey.key(date)
             let e = store.entries[key]
-            let done = e?.requiredDone ?? 0
+            let done = e?.requiredDone(for: key) ?? 0
+            let total = Catalog.requiredTotal(key)
             return TrendPoint(
                 id: day,
                 axisLabel: String(day),
                 title: DayKey.headerText(date),
                 feel: e?.feel.map(Double.init),
-                share: Double(done) / Double(Catalog.required.count),
+                share: Double(done) / Double(total),
                 doneCount: done,
+                total: total,
                 feelDays: e?.feel == nil ? 0 : 1,
                 isFuture: key > today
             )
@@ -249,7 +435,7 @@ struct TrendChartCard: View {
                 elapsed += 1
                 guard let e = store.entries[key] else { continue }
                 if let f = e.feel { sum += f; count += 1 }
-                shareSum += Double(e.requiredDone) / Double(Catalog.required.count)
+                shareSum += Double(e.requiredDone(for: key)) / Double(Catalog.requiredTotal(key))
             }
             let name = Catalog.months[(comps.month ?? 1) - 1]
             return TrendPoint(

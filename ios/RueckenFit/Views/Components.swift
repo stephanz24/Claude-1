@@ -99,6 +99,8 @@ struct ExerciseRow: View {
     let exercise: Exercise
     let done: Bool
     var streak: Store.StreakInfo? = nil
+    /// Frühere (stillgelegte) Übung – grau
+    var retired: Bool = false
     let action: () -> Void
 
     private static let chipBackground = Color.adaptive(light: 0xFFF1E6, dark: 0x4A2A17)
@@ -109,9 +111,9 @@ struct ExerciseRow: View {
         Button(action: action) {
             HStack(spacing: 12) {
                 ZStack {
-                    Circle().stroke(done ? Theme.green : Theme.line, lineWidth: 2)
+                    Circle().stroke(done ? (retired ? Color.secondary : Theme.green) : Theme.line, lineWidth: 2)
                     if done {
-                        Circle().fill(Theme.green)
+                        Circle().fill(retired ? Color.secondary : Theme.green)
                         Image(systemName: "checkmark")
                             .font(.system(size: 14, weight: .bold))
                             .foregroundStyle(.white)
@@ -120,7 +122,8 @@ struct ExerciseRow: View {
                 .frame(width: 30, height: 30)
 
                 ExerciseIcon(id: exercise.id)
-                    .opacity(done ? 0.55 : 1)
+                    .grayscale(retired ? 1 : 0)
+                    .opacity(retired ? 0.45 : (done ? 0.55 : 1))
 
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -165,7 +168,8 @@ struct ExerciseRow: View {
     }
 }
 
-/// Die komplette Übungsliste für einen Tag, mit Abschnitt "Workouts"
+/// Die komplette Übungsliste für einen Tag: Mobilisieren, Dehnen, Kräftigen, Workouts.
+/// Stillgelegte Übungen erscheinen nur, wenn sie an diesem Tag abgehakt sind – zum Korrigieren.
 struct ExerciseList: View {
     let key: String
     var showStreaks: Bool = false
@@ -174,10 +178,15 @@ struct ExerciseList: View {
 
     var body: some View {
         let entry = store.entry(key)
+        let exercises = Catalog.exercises
+        let retiredDone = Catalog.retired.filter { entry.done.contains($0.id) }
         VStack(spacing: 0) {
-            ForEach(Array(Catalog.exercises.enumerated()), id: \.element.id) { index, exercise in
-                if exercise.isWorkout && (index == 0 || !Catalog.exercises[index - 1].isWorkout) {
-                    SectionLabel("Workouts")
+            ForEach(Array(exercises.enumerated()), id: \.element.id) { index, exercise in
+                let group = Catalog.group(exercise)
+                if index == 0 || Catalog.group(exercises[index - 1]) != group {
+                    SectionLabel(group.label)
+                } else {
+                    Divider()
                 }
                 ExerciseRow(exercise: exercise,
                             done: entry.done.contains(exercise.id),
@@ -186,11 +195,90 @@ struct ExerciseList: View {
                     store.toggleExercise(exercise.id, on: key)
                     celebration.check(store: store, exerciseID: exercise.id, before: before)
                 }
-                if index < Catalog.exercises.count - 1 {
-                    Divider()
+            }
+            if !retiredDone.isEmpty {
+                SectionLabel("Frühere Übungen")
+                ForEach(retiredDone) { exercise in
+                    ExerciseRow(exercise: exercise, done: true, retired: true) {
+                        store.toggleExercise(exercise.id, on: key)
+                    }
                 }
             }
         }
+    }
+}
+
+/// Eingabe "Stehen am Stück" – leer lassen = kein Wert
+struct StandField: View {
+    let key: String
+    @Environment(Store.self) private var store
+    @State private var text = ""
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text("🧍 Stehen am Stück").font(.subheadline.weight(.medium))
+                Text("Minuten, ohne Nachwehen").font(.caption2).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+            TextField("–", text: $text)
+                .keyboardType(.numberPad)
+                .multilineTextAlignment(.trailing)
+                .font(.body.weight(.semibold))
+                .frame(width: 64)
+                .padding(.vertical, 7)
+                .padding(.horizontal, 8)
+                .background(Theme.background, in: RoundedRectangle(cornerRadius: 10))
+                .focused($focused)
+                .onChange(of: text) { _, new in
+                    let digits = String(new.filter { $0.isASCII && $0.isNumber }.prefix(4))
+                    if digits != new { text = digits; return }
+                    store.setStandMin(digits.isEmpty ? nil : min(1440, Int(digits) ?? 0), on: key)
+                }
+            if focused {
+                // Ziffernblock hat keine Eingabetaste
+                Button("Fertig") { focused = false }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.stand)
+            } else {
+                Text("Min.").font(.subheadline).foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(focused ? Theme.stand : Theme.line, lineWidth: 1.5))
+        .padding(.top, 10)
+        .onAppear { text = stored(key) }
+        .onChange(of: key) { _, new in text = stored(new) }
+        // Wert wurde woanders geändert (z. B. im Nachtrag für heute)
+        .onChange(of: store.entry(key).standMin) { _, _ in
+            if !focused { text = stored(key) }
+        }
+    }
+
+    private func stored(_ key: String) -> String {
+        store.entry(key).standMin.map(String.init) ?? ""
+    }
+}
+
+/// "Wochenziel: 24 Min. · Ø der letzten 7 Tage …"
+struct StandGoalText: View {
+    @Environment(Store.self) private var store
+
+    var body: some View {
+        Group {
+            if let w = store.standWeek() {
+                Text("Wochenziel: ") + Text("\(w.goal) Min.").foregroundColor(Theme.stand).bold()
+                    + Text(" · Ø der letzten 7 Tage " + w.average.germanMinutes + " Min. (\(w.days) " + (w.days == 1 ? "Tag" : "Tage") + ") + 10 %")
+            } else {
+                Text("Trag ein paar Tage ein – dann gibt es hier Dein Wochenziel.")
+            }
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 6)
     }
 }
 
@@ -270,6 +358,12 @@ struct ProgressRow: View {
 }
 
 extension Double {
+    /// 21.0 → "21", 21.35 → "21,4"
+    var germanMinutes: String {
+        let r = (self * 10).rounded() / 10
+        return r == r.rounded() ? String(Int(r)) : r.germanOneDecimal
+    }
+
     /// 6.4 → "6,4"
     var germanOneDecimal: String {
         String(format: "%.1f", self).replacingOccurrences(of: ".", with: ",")

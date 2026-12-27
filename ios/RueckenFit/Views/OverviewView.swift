@@ -77,7 +77,7 @@ struct CalendarMonth: View {
                 ForEach(1...days, id: \.self) { day in
                     let date = DayKey.shift(monthStart, days: day - 1)
                     let key = DayKey.key(date)
-                    CalendarCell(day: day, entry: store.entries[key], isToday: key == today, isFuture: key > today)
+                    CalendarCell(day: day, key: key, entry: store.entries[key], isToday: key == today, isFuture: key > today)
                         .onTapGesture { if key <= today { onSelect(key) } }
                 }
             }
@@ -115,12 +115,13 @@ struct CalendarMonth: View {
 
 struct CalendarCell: View {
     let day: Int
+    let key: String
     let entry: DayEntry?
     let isToday: Bool
     let isFuture: Bool
 
     var body: some View {
-        let complete = entry?.isComplete ?? false
+        let complete = entry?.isComplete(for: key) ?? false
         let partial = !(entry?.done.isEmpty ?? true) && !complete
         VStack(spacing: 1) {
             Text("\(day)")
@@ -171,7 +172,7 @@ struct StatsSection: View {
         for day in 1...DayKey.daysInMonth(monthStart) {
             let key = DayKey.key(DayKey.shift(monthStart, days: day - 1))
             guard let e = store.entries[key] else { continue }
-            if e.isComplete { s.full += 1 }
+            if e.isComplete(for: key) { s.full += 1 }
             if !e.done.isEmpty { s.any += 1 }
             if let f = e.feel { s.feelSum += f; s.feelCount += 1 }
             for id in e.factors { s.factorCounts[id, default: 0] += 1 }

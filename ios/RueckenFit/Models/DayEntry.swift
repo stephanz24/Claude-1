@@ -1,11 +1,13 @@
 import Foundation
 
-/// Ein Tag: abgehakte Übungen, Gefühls-Wert 1–10 und Notizen.
-/// Das JSON-Format entspricht der Web-App (`done`, `feel`, `factors`).
+/// Ein Tag: abgehakte Übungen, Gefühls-Wert 1–10, Notizen und Stehzeit.
+/// Das JSON-Format entspricht der Web-App (`done`, `feel`, `factors`, optional `standMin`).
 struct DayEntry: Codable, Equatable {
     var done: [String] = []
     var feel: Int? = nil
     var factors: [String] = []
+    /// Stehen am Stück in Minuten, ohne Nachwehen – fehlt in alten Sicherungen
+    var standMin: Int? = nil
 
     init() {}
 
@@ -14,14 +16,28 @@ struct DayEntry: Codable, Equatable {
         done = try c.decodeIfPresent([String].self, forKey: .done) ?? []
         feel = try c.decodeIfPresent(Int.self, forKey: .feel)
         factors = try c.decodeIfPresent([String].self, forKey: .factors) ?? []
+        // Tolerant: fehlt, null, Kommazahl oder Text → nie ein Import-Fehler
+        if let v = try? c.decodeIfPresent(Double.self, forKey: .standMin) {
+            standMin = DayEntry.cleanStand(v)
+        } else if let s = try? c.decodeIfPresent(String.self, forKey: .standMin) {
+            standMin = Double(s.replacingOccurrences(of: ",", with: ".")).flatMap(DayEntry.cleanStand)
+        }
     }
 
-    var isEmpty: Bool { done.isEmpty && feel == nil && factors.isEmpty }
+    /// Ganze Minuten ≥ 0, höchstens ein Tag
+    static func cleanStand(_ v: Double) -> Int? {
+        guard v.isFinite, v >= 0 else { return nil }
+        return min(1440, Int(v.rounded()))
+    }
 
-    /// Anzahl der Pflicht-Übungen (ohne optionale Extras)
-    var requiredDone: Int { Catalog.required.filter { done.contains($0.id) }.count }
+    var isEmpty: Bool { done.isEmpty && feel == nil && factors.isEmpty && standMin == nil }
 
-    var isComplete: Bool { requiredDone == Catalog.required.count }
+    /// Erledigte Pflicht-Übungen (ohne Extras) – stillgelegte zählen mit, damit alte Tage gleich bleiben
+    func requiredDone(for key: String) -> Int {
+        min(Catalog.requiredTotal(key), Catalog.countingIDs.filter { done.contains($0) }.count)
+    }
+
+    func isComplete(for key: String) -> Bool { requiredDone(for: key) == Catalog.requiredTotal(key) }
 }
 
 /// Tages-Schlüssel im Format "yyyy-MM-dd" in der lokalen Zeitzone

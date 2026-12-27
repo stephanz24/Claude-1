@@ -6,15 +6,24 @@ installieren kannst. Kein App Store, kein Account, keine Kosten.
 
 ## Funktionen
 
-- **Tägliche Übungsliste zum Abhaken:** Transversus aktivieren und
-  Bauchatmung (zuerst), Stretching in die Seite (li + re, Innenseiten
-  der Oberschenkel), Streckung des Hüftbeugers (Dehnung), Liegestütze,
-  Planke, Seitplanke, Großer Käfer, Sit-ups, Beinheben in Bauchlage, Superman,
-  Kniebeugen, Beinpresse, Adduktoren- und Abduktoren-Maschine, Beindrehen in Seitenlage (Thera-Band), Schulterbrücke – plus
-  die Workouts
-  Pilates, Indoor Cycling, Nordic Walking / Wandern / strammes Gehen, Yoga und Stretching
-  (mind. 30 Minuten) – Cycling, Gehen, Yoga und Stretching zählen als Extra nicht zum
-  Tages-Soll
+- **Tägliche Übungsliste zum Abhaken**, gegliedert nach Mobilisieren,
+  Dehnen, Kräftigen und Workouts. Ausgelegt für einen Gleitwirbel L5/S1:
+  keine Übungen mit Rückstreckung oder in Bauchlage.
+  - Mobilisieren: Transversus aktivieren, Bauchatmung, Becken kippen im Stehen
+  - Dehnen: Stretching in die Seite, Streckung des Hüftbeugers, Gesäß-Dehnung,
+    Oberschenkel hinten, Wade dehnen
+  - Kräftigen: Liegestütze, Planke, Seitplanke, Großer Käfer, Vierfüßler
+    diagonal, Curl-up, Fersen-Tippen, Kniebeugen, Beinpresse, Adduktoren- und
+    Abduktoren-Maschine, Beindrehen in Seitenlage (Thera-Band), Schulterbrücke
+  - Workouts: Pilates, dazu als Extra (zählt nicht zum Tages-Soll) Indoor
+    Cycling, Nordic Walking / Wandern / strammes Gehen, Yoga und Stretching
+- **Frühere Übungen:** Sit-ups, Beinheben in Bauchlage und Superman sind
+  seit dem 28. Dezember 2026 stillgelegt. Sie bleiben in Verlauf und
+  Statistik (grau, „früher“); Tage davor werden weiter mit dem damaligen
+  Soll von 18 Übungen bewertet, damit Kalender, Serien und Booster gleich bleiben
+- **Stehzeit:** Pro Tag optional „Stehen am Stück (Minuten, ohne
+  Nachwehen)“. Im Verlauf ein eigenes Diagramm (Monat / 12 Monate) mit
+  Durchschnitt und Wochenziel (Ø der letzten 7 Tage + 10 %)
 - **Booster-Bühne:** Ein animiertes Comic-Männchen lebt auf einer kleinen
   Bühne: Es läuft herum, macht Kniebeugen, Hampelmänner, Curls, tanzt,
   trinkt, gähnt oder schläft – je nach Form. Es redet in Sprechblasen,
@@ -94,7 +103,13 @@ installieren kannst. Kein App Store, kein Account, keine Kosten.
   `vendor/d3-LICENSE.txt`) liegt lokal in der App und wird vom Service
   Worker zwischengespeichert, damit die Spirale auch offline funktioniert
 - Daten werden pro Tag unter dem Schlüssel `rueckenfit-v1` im
-  localStorage gespeichert
+  localStorage gespeichert: `{ "yyyy-mm-dd": { done, feel, factors, standMin? } }`.
+  `standMin` ist optional; alte Sicherungen ohne das Feld lassen sich
+  weiter einlesen (Web: „Daten sichern → Sicherung einfügen“, iPhone:
+  „Mehr → Aus der Web-App übernehmen“)
+- Beim ersten Start nach dem Umbau legt die App einmalig eine
+  unveränderte Kopie aller Daten ab (Web: `rueckenfit-v1-kopie-vor-umbau`,
+  exportierbar unter „Daten sichern“; iPhone: `rueckenfit-kopie-vor-umbau.json`)
 
 ## Lokal ausprobieren
 

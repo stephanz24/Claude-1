@@ -22,17 +22,20 @@ struct TodayView: View {
 
                 Card(title: "Deine Übungen heute", subtitle: "Einfach antippen zum Abhaken") {
                     ExerciseList(key: key, showStreaks: true)
-                    ProgressRow(done: entry.requiredDone, total: Catalog.required.count)
+                    ProgressRow(done: entry.requiredDone(for: key), total: Catalog.requiredTotal(key))
                 }
 
                 Card(title: "Zum Tag notieren",
                      subtitle: "Für die spätere Auswertung, wenn es Dir mal nicht gut geht") {
                     FactorChips(key: key)
+                    StandField(key: key)
+                    StandGoalText()
                 }
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
+        .scrollDismissesKeyboard(.interactively)
         .background(Theme.background)
     }
 }

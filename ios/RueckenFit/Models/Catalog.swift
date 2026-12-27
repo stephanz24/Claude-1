@@ -21,32 +21,67 @@ struct Factor: Identifiable, Hashable {
 enum Catalog {
     static let motto = ["Erst mobilisieren", "Dann Gegenrichtung aufdehnen", "Und dann kräftigen"]
 
+    /// Reihenfolge = Reihenfolge in der App: Mobilisieren, Dehnen, Kräftigen, Workouts.
+    /// Hintergrund: Gleitwirbel L5/S1 – keine Übungen mit Rückstreckung oder in Bauchlage.
     static let exercises: [Exercise] = [
+        // Mobilisieren
         Exercise(id: "transversus", name: "Transversus aktivieren", hint: "tiefe Bauchmuskulatur: Bauchnabel sanft nach innen ziehen, ohne die Luft anzuhalten"),
         Exercise(id: "bauchatmung", name: "Bauchatmung", hint: "ruhig in den Bauch atmen, Rippen weit werden lassen"),
+        Exercise(id: "becken_kippen", name: "Becken kippen im Stehen", hint: "10-mal ins Hohlkreuz kippen und wieder aufrichten, um die aufgerichtete Position zu finden"),
+        // Dehnen
         Exercise(id: "stretching_seite", name: "Stretching in die Seite", hint: "links + rechts, Innenseiten der Oberschenkel dehnen – gern mehrfach am Tag"),
-        Exercise(id: "hueftbeuger", name: "Streckung des Hüftbeugers", hint: "zuerst dehnen, als Vorbereitung – links und rechts"),
-        Exercise(id: "liegestuetze", name: "Liegestütze"),
-        Exercise(id: "planke", name: "Planke"),
+        Exercise(id: "hueftbeuger", name: "Streckung des Hüftbeugers", hint: "Becken aufrichten, Po anspannen, kein Hohlkreuz. Links und rechts."),
+        Exercise(id: "gesaess_dehnung", name: "Gesäß-Dehnung", hint: "Rückenlage, Knöchel aufs andere Knie, heranziehen. 2 × 30 bis 45 Sekunden pro Seite."),
+        Exercise(id: "oberschenkel_hinten", name: "Oberschenkel hinten", hint: "im Liegen Bein hoch, Knie leicht gebeugt. 2 × 30 bis 45 Sekunden pro Seite, sanft."),
+        Exercise(id: "wade", name: "Wade dehnen", hint: "an der Wand, 2 × 30 bis 45 Sekunden pro Seite"),
+        // Kräftigen
+        Exercise(id: "liegestuetze", name: "Liegestütze", hint: "Becken hängt nicht durch."),
+        Exercise(id: "planke", name: "Planke", hint: "Auf den Unterarmen, 5 × 10 Sekunden, Po fest. Becken hängt nicht durch."),
         Exercise(id: "seitplanke", name: "Seitplanke", hint: "rechts und links"),
         Exercise(id: "kaefer", name: "Großer Käfer"),
-        Exercise(id: "situps", name: "Sit-ups", hint: "langsam aufrollen, ohne Schwung – Hände an den Schläfen, nicht am Nacken ziehen"),
-        Exercise(id: "beinheben_bauch", name: "Beinheben in Bauchlage", hint: "aus der Hüfte, li + re – nicht aus dem Rücken"),
-        Exercise(id: "superman", name: "Superman", hint: "in Bauchlage Arme und Beine gleichzeitig leicht anheben, Blick zum Boden, Nacken lang"),
+        Exercise(id: "vierfuessler_diagonal", name: "Vierfüßler diagonal", hint: "rechter Arm vor, linkes Bein zurück, nur bis Hüfthöhe, 5 bis 8 Sekunden halten, 6 pro Seite. Rücken und Becken bleiben ruhig."),
+        Exercise(id: "curl_up", name: "Curl-up", hint: "Rückenlage, ein Bein angewinkelt, Hände unter die Lendenwirbelsäule, Kopf und Schultern 2 cm anheben, 8 Sekunden, 6-mal"),
+        Exercise(id: "fersen_tippen", name: "Fersen-Tippen", hint: "Rückenlage, Beine 90 Grad, abwechselnd eine Ferse zum Boden senken. Rücken bleibt flach."),
         Exercise(id: "kniebeugen", name: "Kniebeugen", hint: "Gewicht auf den Fersen, Knie über den Füßen, Rücken gerade"),
         Exercise(id: "beinpresse", name: "Beinpresse", hint: "Rücken und Becken fest an der Lehne, Knie nicht ganz durchstrecken"),
         Exercise(id: "adduktoren", name: "Adduktoren-Maschine", hint: "Beine gegen den Widerstand zusammendrücken – Innenseite der Oberschenkel, langsam zurück"),
         Exercise(id: "abduktoren", name: "Abduktoren-Maschine", hint: "Beine gegen den Widerstand auseinanderdrücken – äußere Hüfte und Gesäß, Becken ruhig"),
         Exercise(id: "beindrehen_seite", name: "Beindrehen in Seitenlage", hint: "Bein hinten nach oben drehen, mit Thera-Band"),
-        Exercise(id: "schulterbruecke", name: "Schulterbrücke"),
+        Exercise(id: "schulterbruecke", name: "Schulterbrücke", hint: "täglich"),
+        // Workouts
         Exercise(id: "pilates", name: "Pilates Workout", isWorkout: true),
         Exercise(id: "cycling", name: "Indoor Cycling", hint: "extra – zählt nicht zum Tages-Soll", isWorkout: true, isOptional: true),
-        Exercise(id: "gehen", name: "Nordic Walking / Wandern / strammes Gehen", hint: "mind. 30 Minuten – extra, zählt nicht zum Tages-Soll", isWorkout: true, isOptional: true),
+        Exercise(id: "gehen", name: "Nordic Walking / Wandern / strammes Gehen", hint: "Laufband oder draußen, am besten bergauf (9 bis 12 % Steigung).", isWorkout: true, isOptional: true),
         Exercise(id: "yoga", name: "Yoga", hint: "extra – zählt nicht zum Tages-Soll", isWorkout: true, isOptional: true),
         Exercise(id: "stretching", name: "Stretching", hint: "extra – zählt nicht zum Tages-Soll", isWorkout: true, isOptional: true),
     ]
 
+    /// Stillgelegte Übungen (Rückstreckung / Bauchlage): nicht mehr im Plan, bleiben aber in
+    /// Verlauf und Statistik. An Tagen vor `sollSwitch` zählen sie weiter zum damaligen Soll.
+    static let retired: [Exercise] = [
+        Exercise(id: "situps", name: "Sit-ups", hint: "nicht mehr im Plan – antippen, um sie für diesen Tag zu entfernen"),
+        Exercise(id: "beinheben_bauch", name: "Beinheben in Bauchlage", hint: "nicht mehr im Plan – antippen, um sie für diesen Tag zu entfernen"),
+        Exercise(id: "superman", name: "Superman", hint: "nicht mehr im Plan – antippen, um sie für diesen Tag zu entfernen"),
+    ]
+    /// Ab diesem Tag gilt die neue Übungsliste
+    static let sollSwitch = "2026-12-28"
+    /// So viele Pflicht-Übungen hatte die Liste davor
+    static let oldSoll = 18
+
     static let required: [Exercise] = exercises.filter { !$0.isOptional }
+
+    /// Zählt mit: aktuelle Pflicht-Übungen plus die stillgelegten (für alte Tage)
+    static let countingIDs: [String] = required.map(\.id) + retired.map(\.id)
+
+    /// Tages-Soll des jeweiligen Tages: alte Tage behalten das Soll, das damals galt
+    static func requiredTotal(_ key: String) -> Int {
+        key < sollSwitch ? oldSoll : required.count
+    }
+
+    /// Gruppe für die Zwischenüberschriften der Liste
+    static func group(_ exercise: Exercise) -> IconCategory {
+        exercise.isWorkout ? .workout : (icons[exercise.id]?.category ?? .kraft)
+    }
 
     /// Ab 10 Übungen zählt der Tag voll – fest, egal wie lang die Liste wird
     static let goodMin: Int = min(10, required.count)
@@ -62,6 +97,15 @@ enum Catalog {
 
     enum IconCategory {
         case mobil, dehnen, kraft, workout
+
+        var label: String {
+            switch self {
+            case .mobil: return "Mobilisieren"
+            case .dehnen: return "Dehnen"
+            case .kraft: return "Kräftigen"
+            case .workout: return "Workouts"
+            }
+        }
 
         var color: Color {
             switch self {
@@ -98,6 +142,13 @@ enum Catalog {
         "abduktoren": IconSpec(category: .kraft, head: CGPoint(x: 12, y: 4.5), line: "M12 7 L12 12.5 M12 9 L8.5 11.5 M12 9 L15.5 11.5 M12 12.5 L9.5 14.5 L9.5 20 M12 12.5 L14.5 14.5 L14.5 20", fill: "M3 17.5 L6.2 15.8 L6.2 19.2 Z M21 17.5 L17.8 15.8 L17.8 19.2 Z"),
         "beindrehen_seite": IconSpec(category: .kraft, head: CGPoint(x: 4.5, y: 14.5), line: "M6.5 15.5 L14 16.5 L20.5 17.5 M14 16.5 L19 11.5 M17.5 7.5 Q21 7.5 21.5 11 M20 10 L21.5 11.5 L22.8 9.8"),
         "schulterbruecke": IconSpec(category: .kraft, head: CGPoint(x: 4, y: 16.5), line: "M6 17.5 L13 12 L17 13 L18 18.5 M7 18 L11.5 18.5"),
+        "becken_kippen": IconSpec(category: .mobil, head: CGPoint(x: 10.5, y: 4.5), line: "M10.5 7 L10.5 13.5 L8.5 20.5 M10.5 13.5 L12.5 20.5 M10.5 9 L8 11.5 L9.8 13.2 M10.5 9 L13 11.5 L11.2 13.2 M16 9.5 Q19.8 13 16 16.5", fill: "M14.2 15.3 L16.9 18.1 L17.6 14.8 Z"),
+        "gesaess_dehnung": IconSpec(category: .dehnen, head: CGPoint(x: 4, y: 16.5), line: "M6 17.5 L12 17.5 L15 11 L20 12.5 M12 17.5 L18.5 16 L15.5 11.5 M8 17.2 L14.6 12.8"),
+        "oberschenkel_hinten": IconSpec(category: .dehnen, head: CGPoint(x: 4, y: 16.5), line: "M6 17.5 L12.5 17.5 L21 17.5 M12.5 17.5 L15.5 10 L16.3 3.5 M8 17.2 L15 10.5"),
+        "wade": IconSpec(category: .dehnen, head: CGPoint(x: 14.5, y: 5.5), line: "M20.5 2.5 L20.5 21 M14 8 L10.5 13.5 L14 16.5 L14.5 20.5 M10.5 13.5 L5 20.5 M13.5 9.5 L20 8.5 M3 21 L20.5 21"),
+        "vierfuessler_diagonal": IconSpec(category: .kraft, head: CGPoint(x: 6.5, y: 8.5), line: "M8.5 11 L16 11 M9 11 L9 18 M16 11 L16 18 L19.5 18 M16 11 L22.5 10 M8.5 11 L2.5 12.8"),
+        "curl_up": IconSpec(category: .kraft, head: CGPoint(x: 5, y: 13.5), line: "M7.2 15 L13 17 L16 12 L19.5 17.5 M13 17 L21.5 17.5 M8.5 15.5 L11.5 18"),
+        "fersen_tippen": IconSpec(category: .kraft, head: CGPoint(x: 4, y: 16.5), line: "M6 17.5 L12 17.5 L12 10.5 L18 10.5 M12 17.5 L16 12.5 L20.5 16 M17.5 18.5 L22.5 18.5"),
         "pilates": IconSpec(category: .workout, head: CGPoint(x: 8, y: 6.5), line: "M9 8.5 L12 15 L19.5 8.5 M9.5 10 L16 7 M5 17.5 L20 17.5"),
         "cycling": IconSpec(category: .workout, head: CGPoint(x: 14.5, y: 4.5), line: "M11 10 L15 7 M14.5 7.8 L17.5 9.5 M11 10 L14 13.5 L14 17 M9 10 L13 10 M17.5 9.5 L17 12 M8 19.5 L20 19.5 M17 15 Q20 15 20 17.5 Q20 19.5 17 19.5 Q14 19.5 14 17.5 Q14 15 17 15"),
         "gehen": IconSpec(category: .workout, head: CGPoint(x: 12, y: 4.5), line: "M12 7 L11 13 L8 19.5 M11 13 L15 19.5 M12 8.5 L15.5 11.5 M12 8.5 L8.5 10.5 M15.5 11.5 L19 20"),
@@ -108,10 +159,14 @@ enum Catalog {
     // MARK: Serien-Belohnung
 
     /// Übungen, die es früher gab – für die Gesamt-Statistik
-    static let legacyExercises: [(id: String, name: String)] = [
-        ("beinheben_seite", "Beinheben in Seitenlage"),
-        ("beinheben_hinten", "Beinheben nach hinten"),
-    ]
+    static let legacyExercises: [(id: String, name: String)] = {
+        var list: [(id: String, name: String)] = [
+            (id: "beinheben_seite", name: "Beinheben in Seitenlage"),
+            (id: "beinheben_hinten", name: "Beinheben nach hinten"),
+        ]
+        for ex in retired { list.append((id: ex.id, name: ex.name)) }
+        return list
+    }()
 
     static let categoryLegend: [(label: String, category: IconCategory)] = [
         ("Mobilisieren", .mobil), ("Dehnen", .dehnen), ("Kräftigen", .kraft), ("Workout", .workout),
@@ -136,6 +191,7 @@ enum Theme {
     static let partial = Color(hex: 0xF0B429)
     static let chartLine = Color.adaptive(light: 0x3D7FC4, dark: 0x4E93DA)
     static let chartTrain = Color.adaptive(light: 0x26A077, dark: 0x2EA57F)
+    static let stand = Color.adaptive(light: 0x8A5CC0, dark: 0xA77FD6)
     static let card = Color(uiColor: .secondarySystemGroupedBackground)
     static let background = Color(uiColor: .systemGroupedBackground)
     static let line = Color(uiColor: .separator)

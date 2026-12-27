@@ -545,6 +545,51 @@
   .chart-legend i.line { background: var(--chart-line); border-radius: 50%; }
   .chart-legend i.train { background: var(--chart-train); }
   .chart-note { color: var(--muted); font-size: 0.78rem; margin-top: 8px; }
+
+  /* Stehzeit */
+  :root { --stand: #8a5cc0; }
+  @media (prefers-color-scheme: dark) { :root { --stand: #a77fd6; } }
+  .stand-field {
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 12px; padding: 10px 12px;
+    border: 1.5px solid var(--line); border-radius: 12px;
+  }
+  .stand-field .stand-txt { flex: 1; font-size: 0.92rem; font-weight: 500; }
+  .stand-field small { display: block; color: var(--muted); font-size: 0.72rem; font-weight: 400; }
+  .stand-field input {
+    width: 72px; padding: 8px; font: inherit; font-size: 1rem; font-weight: 600; text-align: right;
+    color: var(--text); background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px;
+  }
+  .stand-field input:focus { outline: none; border-color: var(--stand); }
+  .stand-field .stand-unit { color: var(--muted); font-size: 0.85rem; }
+  .stand-goal { color: var(--muted); font-size: 0.78rem; margin-top: 6px; }
+  .stand-goal b { color: var(--stand); }
+  .stand-block { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .stand-block h3 { font-size: 0.95rem; margin-bottom: 2px; }
+  .stand-block .sub { margin-bottom: 8px; }
+  .stand-bar { fill: var(--stand); }
+  .stand-goal-line { stroke: var(--green); stroke-width: 1.5; }
+  .stand-goal-txt { fill: var(--green); font-size: 8px; font-weight: 700; font-family: inherit; }
+  .chart-legend i.stand { background: var(--stand); }
+  .chart-legend i.goal { background: var(--green); height: 2px; border-radius: 0; }
+  .chart-legend i.avg { height: 0; border-top: 1.5px dashed var(--muted); border-radius: 0; }
+
+  /* Frühere (stillgelegte) Übung im Nachtrag */
+  .exercise.retired .ex-icon { filter: grayscale(1); opacity: 0.45; }
+  .exercise.retired.done .checkbox { background: var(--muted); border-color: var(--muted); }
+
+  /* Sicherung einfügen */
+  .import-box { margin-top: 12px; }
+  .import-box summary { cursor: pointer; color: var(--green); font-weight: 600; font-size: 0.9rem; padding: 6px 0; }
+  .import-box textarea {
+    width: 100%; min-height: 90px; margin: 6px 0 10px; padding: 10px; resize: vertical;
+    font: 0.78rem ui-monospace, Menlo, monospace; color: var(--text); background: var(--bg);
+    border: 1.5px solid var(--line); border-radius: 10px;
+  }
+  .secondary-btn {
+    width: 100%; margin-top: 10px; padding: 11px; font: inherit; font-size: 0.88rem; font-weight: 600;
+    color: var(--green); background: transparent; border: 1.5px solid var(--green); border-radius: 12px; cursor: pointer;
+  }
   .chart-empty { color: var(--muted); font-size: 0.85rem; padding: 24px 0; text-align: center; }
 
   /* Übungen im Überblick */
@@ -747,6 +792,8 @@
       <h2>Zum Tag notieren</h2>
       <div class="sub">Für die spätere Auswertung, wenn es Dir mal nicht gut geht</div>
       <div class="chips" id="factorChips"></div>
+      <div id="standToday"></div>
+      <div class="stand-goal" id="standGoal"></div>
     </div>
   </section>
 
@@ -780,6 +827,17 @@
         <span><i class="train"></i> Training (je dunkler, desto mehr Übungen)</span>
       </div>
       <div class="chart-note" id="chartNote"></div>
+      <div class="stand-block">
+        <h3>Stehen am Stück</h3>
+        <div class="sub">Minuten ohne Nachwehen – gleicher Zeitraum wie oben</div>
+        <div class="chart-wrap" id="standWrap"><div class="chart-tip" id="standTip"></div></div>
+        <div class="chart-legend">
+          <span><i class="stand"></i> Minuten</span>
+          <span><i class="avg"></i> Durchschnitt</span>
+          <span><i class="goal"></i> Wochenziel</span>
+        </div>
+        <div class="chart-note" id="standNote"></div>
+      </div>
     </div>
 
     <div class="card">
@@ -815,6 +873,14 @@
       <div class="sub">Kopiert alle Einträge als Text – zum Übertragen in die iPhone-App (Mehr → Aus der Web-App übernehmen) oder als Sicherung</div>
       <button class="primary-btn" id="exportBtn">Daten exportieren</button>
       <div class="chart-note" id="exportNote"></div>
+      <button class="secondary-btn" id="exportCopyBtn" hidden>Kopie von vor dem Umbau exportieren</button>
+      <details class="import-box">
+        <summary>Sicherung einfügen</summary>
+        <div class="sub">Exportierten Text hier einfügen. Tage mit gleichem Datum werden ersetzt, alle anderen bleiben erhalten.</div>
+        <textarea id="importText" placeholder="{&quot;2026-12-01&quot;:{&quot;done&quot;:[…]}}" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+        <button class="primary-btn" id="importBtn">Sicherung übernehmen</button>
+        <div class="chart-note" id="importNote"></div>
+      </details>
     </div>
   </section>
 </main>
@@ -843,31 +909,55 @@
 
 <script src="vendor/d3.v7.min.js"></script>
 <script>
+/* Reihenfolge = Reihenfolge in der App: Mobilisieren, Dehnen, Kräftigen, Workouts.
+   Hintergrund: Gleitwirbel L5/S1 – keine Übungen mit Rückstreckung oder in Bauchlage. */
 const EXERCISES = [
+  // Mobilisieren
   { id: "transversus",      name: "Transversus aktivieren", hint: "tiefe Bauchmuskulatur: Bauchnabel sanft nach innen ziehen, ohne die Luft anzuhalten" },
   { id: "bauchatmung",      name: "Bauchatmung", hint: "ruhig in den Bauch atmen, Rippen weit werden lassen" },
+  { id: "becken_kippen",    name: "Becken kippen im Stehen", hint: "10-mal ins Hohlkreuz kippen und wieder aufrichten, um die aufgerichtete Position zu finden" },
+  // Dehnen
   { id: "stretching_seite", name: "Stretching in die Seite", hint: "links + rechts, Innenseiten der Oberschenkel dehnen – gern mehrfach am Tag" },
-  { id: "hueftbeuger",      name: "Streckung des Hüftbeugers", hint: "zuerst dehnen, als Vorbereitung – links und rechts" },
-  { id: "liegestuetze",     name: "Liegestütze" },
-  { id: "planke",           name: "Planke" },
+  { id: "hueftbeuger",      name: "Streckung des Hüftbeugers", hint: "Becken aufrichten, Po anspannen, kein Hohlkreuz. Links und rechts." },
+  { id: "gesaess_dehnung",  name: "Gesäß-Dehnung", hint: "Rückenlage, Knöchel aufs andere Knie, heranziehen. 2 × 30 bis 45 Sekunden pro Seite." },
+  { id: "oberschenkel_hinten", name: "Oberschenkel hinten", hint: "im Liegen Bein hoch, Knie leicht gebeugt. 2 × 30 bis 45 Sekunden pro Seite, sanft." },
+  { id: "wade",             name: "Wade dehnen", hint: "an der Wand, 2 × 30 bis 45 Sekunden pro Seite" },
+  // Kräftigen
+  { id: "liegestuetze",     name: "Liegestütze", hint: "Becken hängt nicht durch." },
+  { id: "planke",           name: "Planke", hint: "Auf den Unterarmen, 5 × 10 Sekunden, Po fest. Becken hängt nicht durch." },
   { id: "seitplanke",       name: "Seitplanke", hint: "rechts und links" },
   { id: "kaefer",           name: "Großer Käfer" },
-  { id: "situps",           name: "Sit-ups", hint: "langsam aufrollen, ohne Schwung – Hände an den Schläfen, nicht am Nacken ziehen" },
-  { id: "beinheben_bauch",  name: "Beinheben in Bauchlage", hint: "aus der Hüfte, li + re – nicht aus dem Rücken" },
-  { id: "superman",         name: "Superman", hint: "in Bauchlage Arme und Beine gleichzeitig leicht anheben, Blick zum Boden, Nacken lang" },
+  { id: "vierfuessler_diagonal", name: "Vierfüßler diagonal", hint: "rechter Arm vor, linkes Bein zurück, nur bis Hüfthöhe, 5 bis 8 Sekunden halten, 6 pro Seite. Rücken und Becken bleiben ruhig." },
+  { id: "curl_up",          name: "Curl-up", hint: "Rückenlage, ein Bein angewinkelt, Hände unter die Lendenwirbelsäule, Kopf und Schultern 2 cm anheben, 8 Sekunden, 6-mal" },
+  { id: "fersen_tippen",    name: "Fersen-Tippen", hint: "Rückenlage, Beine 90 Grad, abwechselnd eine Ferse zum Boden senken. Rücken bleibt flach." },
   { id: "kniebeugen",       name: "Kniebeugen", hint: "Gewicht auf den Fersen, Knie über den Füßen, Rücken gerade" },
   { id: "beinpresse",       name: "Beinpresse", hint: "Rücken und Becken fest an der Lehne, Knie nicht ganz durchstrecken" },
   { id: "adduktoren",       name: "Adduktoren-Maschine", hint: "Beine gegen den Widerstand zusammendrücken – Innenseite der Oberschenkel, langsam zurück" },
   { id: "abduktoren",       name: "Abduktoren-Maschine", hint: "Beine gegen den Widerstand auseinanderdrücken – äußere Hüfte und Gesäß, Becken ruhig" },
   { id: "beindrehen_seite", name: "Beindrehen in Seitenlage", hint: "Bein hinten nach oben drehen, mit Thera-Band" },
-  { id: "schulterbruecke",  name: "Schulterbrücke" },
+  { id: "schulterbruecke",  name: "Schulterbrücke", hint: "täglich" },
+  // Workouts
   { id: "pilates",          name: "Pilates Workout", workout: true },
   { id: "cycling",          name: "Indoor Cycling", workout: true, optional: true, hint: "extra – zählt nicht zum Tages-Soll" },
-  { id: "gehen",            name: "Nordic Walking / Wandern / strammes Gehen", workout: true, optional: true, hint: "mind. 30 Minuten – extra, zählt nicht zum Tages-Soll" },
+  { id: "gehen",            name: "Nordic Walking / Wandern / strammes Gehen", workout: true, optional: true, hint: "Laufband oder draußen, am besten bergauf (9 bis 12 % Steigung)." },
   { id: "yoga",             name: "Yoga", workout: true, optional: true, hint: "extra – zählt nicht zum Tages-Soll" },
   { id: "stretching",       name: "Stretching", workout: true, optional: true, hint: "extra – zählt nicht zum Tages-Soll" },
 ];
+/* Stillgelegte Übungen (Rückstreckung / Bauchlage): nicht mehr im Plan, bleiben aber in
+   Verlauf und Statistik. An Tagen vor SOLL_WECHSEL zählen sie weiter zum damaligen Soll. */
+const RETIRED = {
+  situps:          "Sit-ups",
+  beinheben_bauch: "Beinheben in Bauchlage",
+  superman:        "Superman",
+};
+const SOLL_WECHSEL = "2026-12-28"; // ab diesem Tag gilt die neue Übungsliste
+const SOLL_ALT = 18;               // so viele Pflicht-Übungen hatte die Liste davor
 const REQUIRED = EXERCISES.filter(ex => !ex.optional);
+/* Zählt mit: aktuelle Pflicht-Übungen plus die stillgelegten (für alte Tage) */
+const COUNTING_IDS = REQUIRED.map(ex => ex.id).concat(Object.keys(RETIRED));
+/* Gruppe für die Zwischenüberschriften der Liste */
+function exerciseGroup(ex) { return ex.workout ? "workout" : ICONS[ex.id].cat; }
+const GROUP_LABELS = { mobil: "Mobilisieren", dehnen: "Dehnen", kraft: "Kräftigen", workout: "Workouts" };
 const FACTORS = [
   { id: "schmerzmittel", name: "Schmerzmittel genommen", short: "Schmerzmittel", icon: "💊", color: "#e05d5d" },
   { id: "voltaren",      name: "Voltaren aufgetragen",   short: "Voltaren",      icon: "🧴", color: "#e08a3c" },
@@ -903,6 +993,13 @@ const ICONS = {
   abduktoren:       { cat: "kraft",  head: [12, 4.5], d: "M12 7 L12 12.5 M12 9 L8.5 11.5 M12 9 L15.5 11.5 M12 12.5 L9.5 14.5 L9.5 20 M12 12.5 L14.5 14.5 L14.5 20", fill: "M3 17.5 L6.2 15.8 L6.2 19.2 Z M21 17.5 L17.8 15.8 L17.8 19.2 Z" },
   beindrehen_seite: { cat: "kraft",  head: [4.5, 14.5], d: "M6.5 15.5 L14 16.5 L20.5 17.5 M14 16.5 L19 11.5 M17.5 7.5 Q21 7.5 21.5 11 M20 10 L21.5 11.5 L22.8 9.8" },
   schulterbruecke:  { cat: "kraft",  head: [4, 16.5], d: "M6 17.5 L13 12 L17 13 L18 18.5 M7 18 L11.5 18.5" },
+  becken_kippen:    { cat: "mobil", head: [10.5, 4.5], d: "M10.5 7 L10.5 13.5 L8.5 20.5 M10.5 13.5 L12.5 20.5 M10.5 9 L8 11.5 L9.8 13.2 M10.5 9 L13 11.5 L11.2 13.2 M16 9.5 Q19.8 13 16 16.5", fill: "M14.2 15.3 L16.9 18.1 L17.6 14.8 Z" },
+  gesaess_dehnung:  { cat: "dehnen", head: [4, 16.5], d: "M6 17.5 L12 17.5 L15 11 L20 12.5 M12 17.5 L18.5 16 L15.5 11.5 M8 17.2 L14.6 12.8" },
+  oberschenkel_hinten: { cat: "dehnen", head: [4, 16.5], d: "M6 17.5 L12.5 17.5 L21 17.5 M12.5 17.5 L15.5 10 L16.3 3.5 M8 17.2 L15 10.5" },
+  wade:             { cat: "dehnen", head: [14.5, 5.5], d: "M20.5 2.5 L20.5 21 M14 8 L10.5 13.5 L14 16.5 L14.5 20.5 M10.5 13.5 L5 20.5 M13.5 9.5 L20 8.5 M3 21 L20.5 21" },
+  vierfuessler_diagonal: { cat: "kraft", head: [6.5, 8.5], d: "M8.5 11 L16 11 M9 11 L9 18 M16 11 L16 18 L19.5 18 M16 11 L22.5 10 M8.5 11 L2.5 12.8" },
+  curl_up:          { cat: "kraft", head: [5, 13.5], d: "M7.2 15 L13 17 L16 12 L19.5 17.5 M13 17 L21.5 17.5 M8.5 15.5 L11.5 18" },
+  fersen_tippen:    { cat: "kraft", head: [4, 16.5], d: "M6 17.5 L12 17.5 L12 10.5 L18 10.5 M12 17.5 L16 12.5 L20.5 16 M17.5 18.5 L22.5 18.5" },
   pilates:          { cat: "workout", head: [8, 6.5], d: "M9 8.5 L12 15 L19.5 8.5 M9.5 10 L16 7 M5 17.5 L20 17.5" },
   cycling:          { cat: "workout", head: [14.5, 4.5], d: "M11 10 L15 7 M14.5 7.8 L17.5 9.5 M11 10 L14 13.5 L14 17 M9 10 L13 10 M17.5 9.5 L17 12 M8 19.5 L20 19.5 M17 15 Q20 15 20 17.5 Q20 19.5 17 19.5 Q14 19.5 14 17.5 Q14 15 17 15" },
   gehen:            { cat: "workout", head: [12, 4.5], d: "M12 7 L11 13 L8 19.5 M11 13 L15 19.5 M12 8.5 L15.5 11.5 M12 8.5 L8.5 10.5 M15.5 11.5 L19 20" },
@@ -942,8 +1039,18 @@ const DOWS = ["Mo","Di","Mi","Do","Fr","Sa","So"];
 let data = {};
 try { data = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { data = {}; }
 
+/* Einmalig beim Umbau (neue Übungsliste, Stehzeit): unveränderte Kopie aller Daten im Gerät ablegen */
+const COPY_KEY = "rueckenfit-v1-kopie-vor-umbau";
+(function copyBeforeRebuild() {
+  try {
+    if (localStorage.getItem(COPY_KEY)) return;
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) localStorage.setItem(COPY_KEY, raw);
+  } catch (e) { /* Speicher voll oder gesperrt – Daten selbst bleiben unberührt */ }
+})();
+
 /* Migration: alte Einträge (Seitplanke rechts/links getrennt) umziehen */
-(function migrate() {
+function migrateSidePlank() {
   let changed = false;
   Object.values(data).forEach((e) => {
     if (!e || !Array.isArray(e.done)) return;
@@ -952,8 +1059,9 @@ try { data = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { da
     if (hadSide && !cleaned.includes("seitplanke")) cleaned.push("seitplanke");
     if (cleaned.length !== e.done.length || hadSide) { e.done = cleaned; changed = true; }
   });
-  if (changed) save();
-})();
+  return changed;
+}
+if (migrateSidePlank()) save();
 /* Einmalig: Adduktoren- und Abduktoren-Maschine wurden schon je 5-mal gemacht –
    an den letzten 5 Tagen mit Beinpresse (gleiches Studio) nachtragen */
 (function backfillHipMachines() {
@@ -992,6 +1100,49 @@ function entry(key) {
   if (!data[key]) data[key] = { done: [], feel: null, factors: [] };
   if (!Array.isArray(data[key].factors)) data[key].factors = [];
   return data[key];
+}
+
+/* ---------- Stehzeit ---------- */
+/* Minuten aus Eingabe oder Sicherung: ganze Zahl ≥ 0, sonst null (= kein Wert) */
+function parseStand(v) {
+  if (typeof v !== "number" && typeof v !== "string") return null;
+  if (typeof v === "string") { v = v.trim().replace(",", "."); if (!v) return null; }
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) && n >= 0 ? Math.min(n, 1440) : null;
+}
+function standOf(e) { return e && Number.isFinite(e.standMin) ? e.standMin : null; }
+function setStand(key, raw) {
+  const v = parseStand(raw);
+  if (v === null && !data[key]) return;
+  const e = entry(key);
+  if (v === null) delete e.standMin; else e.standMin = v;
+  save();
+}
+/* Wochenziel: Ø der letzten 7 Tage (bis heute, nur Tage mit Eintrag) + 10 %, aufgerundet */
+function standWeek() {
+  const vals = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const v = standOf(data[dateKey(d)]);
+    if (v !== null) vals.push(v);
+  }
+  if (!vals.length) return null;
+  const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+  return { avg, days: vals.length, goal: Math.ceil(avg * 1.1 - 1e-9) };
+}
+function fmtMin(v) { return String(Math.round(v * 10) / 10).replace(".", ","); }
+function standGoalText() {
+  const w = standWeek();
+  if (!w) return "Trag ein paar Tage ein – dann gibt es hier Dein Wochenziel.";
+  return "Wochenziel: <b>" + w.goal + " Min.</b> · Ø der letzten 7 Tage " + fmtMin(w.avg) + " Min. (" +
+    w.days + (w.days === 1 ? " Tag" : " Tage") + ") + 10 %";
+}
+function standFieldHTML(id, value) {
+  return '<label class="stand-field" for="' + id + '"><span class="stand-txt">🧍 Stehen am Stück' +
+    "<small>Minuten, ohne Nachwehen</small></span>" +
+    '<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="' + id + '" placeholder="–" value="' +
+    (Number.isFinite(value) ? value : "") + '" autocomplete="off">' +
+    '<span class="stand-unit">Min.</span></label>';
 }
 
 /* ---------- Heute ---------- */
@@ -1090,14 +1241,15 @@ function checkMilestone(id, before) {
 }
 
 const listEl = document.getElementById("exerciseList");
-let workoutLabelAdded = false;
+let lastGroup = null;
 EXERCISES.forEach(ex => {
-  if (ex.workout && !workoutLabelAdded) {
+  const group = exerciseGroup(ex);
+  if (group !== lastGroup) {
     const label = document.createElement("div");
     label.className = "section-label";
-    label.textContent = "Workouts";
+    label.textContent = GROUP_LABELS[group];
     listEl.appendChild(label);
-    workoutLabelAdded = true;
+    lastGroup = group;
   }
   const row = document.createElement("div");
   row.className = "exercise";
@@ -1127,8 +1279,25 @@ FACTORS.forEach(f => {
   chipsEl.appendChild(b);
 });
 
-function requiredDone(e) {
-  return REQUIRED.filter(ex => e.done.includes(ex.id)).length;
+/* Tages-Soll des jeweiligen Tages: alte Tage behalten das Soll, das damals galt */
+function requiredTotal(key) {
+  return key < SOLL_WECHSEL ? SOLL_ALT : REQUIRED.length;
+}
+/* Erledigte Pflicht-Übungen – stillgelegte zählen mit, damit alte Tage gleich bleiben */
+document.getElementById("standToday").innerHTML = standFieldHTML("standInput", null);
+const standInput = document.getElementById("standInput");
+standInput.addEventListener("input", () => {
+  setStand(todayKey(), standInput.value);
+  document.getElementById("standGoal").innerHTML = standGoalText();
+});
+standInput.addEventListener("change", () => {
+  standInput.value = standOf(data[todayKey()]) ?? "";
+  if (document.getElementById("viewMonth").classList.contains("active")) renderMonth();
+});
+
+function requiredDone(e, key) {
+  if (!e || !Array.isArray(e.done)) return 0;
+  return Math.min(requiredTotal(key), COUNTING_IDS.filter(id => e.done.includes(id)).length);
 }
 
 /* ---------- Booster ---------- */
@@ -1144,7 +1313,7 @@ function dayCredit(key) {
   if (!e || !Array.isArray(e.done)) return 0;
   if (e.done.includes("pilates")) return 1;
   const extras = EXERCISES.filter(ex => ex.optional && e.done.includes(ex.id)).length;
-  return Math.min(1, requiredDone(e) / GOOD_MIN + EXTRA_BONUS * extras);
+  return Math.min(1, requiredDone(e, key) / GOOD_MIN + EXTRA_BONUS * extras);
 }
 function isGoodDay(key) { return dayCredit(key) >= 1; }
 
@@ -1809,7 +1978,9 @@ function renderToday() {
     }
   });
   [...chipsEl.children].forEach(b => b.classList.toggle("sel", (e.factors || []).includes(b.dataset.id)));
-  const n = requiredDone(e), total = REQUIRED.length;
+  if (document.activeElement !== standInput) standInput.value = standOf(e) ?? "";
+  document.getElementById("standGoal").innerHTML = standGoalText();
+  const n = requiredDone(e, todayKey()), total = requiredTotal(todayKey());
   document.getElementById("progressFill").style.width = (n / total * 100) + "%";
   document.getElementById("progressText").textContent = n + " von " + total + " Übungen";
   document.getElementById("progressText").style.display = n === total ? "none" : "";
@@ -1869,7 +2040,7 @@ function renderMonth() {
     if (key === selectedKey) el.classList.add("sel");
     let feelHtml = "", dotsHtml = "";
     if (e) {
-      if (requiredDone(e) === REQUIRED.length) { el.classList.add("full"); statFull++; }
+      if (requiredDone(e, key) === requiredTotal(key)) { el.classList.add("full"); statFull++; }
       else if (e.done.length > 0) el.classList.add("partial");
       if (e.done.length > 0) statAny++;
       if (e.feel) { feelHtml = '<div class="feel">' + e.feel + "</div>"; feelSum += e.feel; feelCount++; }
@@ -1925,13 +2096,22 @@ function renderDayDetail() {
   }
   html += '</div><div class="scale-labels"><span>schlecht</span><span>super</span></div>';
 
-  html += '<div class="group">Übungen</div>';
-  let workoutLabel = false;
+  let lastGroup = null;
   EXERCISES.forEach(ex => {
-    if (ex.workout && !workoutLabel) { html += '<div class="group">Workouts</div>'; workoutLabel = true; }
+    const group = exerciseGroup(ex);
+    if (group !== lastGroup) { html += '<div class="group">' + GROUP_LABELS[group] + "</div>"; lastGroup = group; }
     html += '<div class="exercise' + (e.done.includes(ex.id) ? " done" : "") + '" data-ex="' + ex.id + '">' +
       exerciseInnerHTML(ex) + "</div>";
   });
+  // Stillgelegte Übungen nur zeigen, wenn sie an diesem Tag abgehakt sind – zum Korrigieren
+  const retiredDone = Object.keys(RETIRED).filter(id => e.done.includes(id));
+  if (retiredDone.length) {
+    html += '<div class="group">Frühere Übungen</div>';
+    retiredDone.forEach(id => {
+      html += '<div class="exercise done retired" data-ex="' + id + '">' +
+        exerciseInnerHTML({ id, name: RETIRED[id], hint: "nicht mehr im Plan – antippen, um sie für diesen Tag zu entfernen" }) + "</div>";
+    });
+  }
 
   html += '<div class="group">Notizen zum Tag</div><div class="chips">';
   const fs = e.factors || [];
@@ -1940,8 +2120,9 @@ function renderDayDetail() {
       (fs.includes(f.id) ? ' class="sel"' : "") + ">" + factorInnerHTML(f) + "</button>";
   });
   html += "</div>";
+  html += standFieldHTML("dayStand", e.standMin);
 
-  html += '<div class="day-sum">' + requiredDone(e) + " von " + REQUIRED.length + " Übungen · " +
+  html += '<div class="day-sum">' + requiredDone(e, selectedKey) + " von " + requiredTotal(selectedKey) + " Übungen · " +
     (isGoodDay(selectedKey) ? "zählt voll für den Booster"
       : "zählt zu " + Math.round(dayCredit(selectedKey) * 100) + " % für den Booster") +
     "</div>";
@@ -1976,6 +2157,18 @@ document.getElementById("dayDetail").addEventListener("click", (ev) => {
   renderMonth();
 });
 
+/* Stehzeit im Nachtrag: speichern beim Tippen, ohne die Ansicht neu aufzubauen (Fokus bleibt) */
+document.getElementById("dayDetail").addEventListener("input", (ev) => {
+  if (ev.target.id !== "dayStand" || !selectedKey || selectedKey > todayKey()) return;
+  setStand(selectedKey, ev.target.value);
+  renderStandChart();
+  if (selectedKey === todayKey()) renderToday();
+  else document.getElementById("standGoal").innerHTML = standGoalText();
+});
+document.getElementById("dayDetail").addEventListener("change", (ev) => {
+  if (ev.target.id === "dayStand") ev.target.value = standOf(data[selectedKey]) ?? "";
+});
+
 /* ---------- Verlaufs-Diagramm ---------- */
 const CH = { w: 340, x0: 26, x1: 330, yTop: 12, yBot: 130, labelY: 145, stripY: 152, stripH: 12 };
 let chartRange = "month";
@@ -1990,11 +2183,12 @@ function monthSeries(y, m) {
   for (let d = 1; d <= days; d++) {
     const key = dateKey(new Date(y, m, d));
     const e = data[key];
-    const done = e ? requiredDone(e) : 0;
+    const done = e ? requiredDone(e, key) : 0;
     out.push({
       feel: e && e.feel ? e.feel : null,
       done: done,
-      share: done / REQUIRED.length,
+      total: requiredTotal(key),
+      share: done / requiredTotal(key),
       future: key > tKey,
       tip: DOWS[(new Date(y, m, d).getDay() + 6) % 7] + ", " + d + ". " + MONTHS[m],
       axis: String(d),
@@ -2020,7 +2214,7 @@ function yearSeries() {
       elapsed++;
       const e = data[key];
       if (e && e.feel) { sum += e.feel; cnt++; }
-      if (e) shareSum += requiredDone(e) / REQUIRED.length;
+      if (e) shareSum += requiredDone(e, key) / requiredTotal(key);
     }
     out.push({
       feel: cnt ? sum / cnt : null,
@@ -2042,6 +2236,7 @@ function renderChart() {
   const wrap = document.getElementById("chartWrap");
   const tip = document.getElementById("chartTip");
   const note = document.getElementById("chartNote");
+  renderStandChart();
   const pts = chartRange === "year" ? yearSeries() : monthSeries(calYear, calMonth);
   chartPoints = pts;
   tip.style.display = "none";
@@ -2174,10 +2369,10 @@ function renderChart() {
     if (chartRange === "year") {
       txt += p.feel === null ? "kein Gefühls-Wert" : "Ø Gefühl " + p.feel.toFixed(1).replace(".", ",") +
         " aus " + p.days + (p.days === 1 ? " Tag" : " Tagen");
-      txt += "<br>Ø " + Math.round(p.share * REQUIRED.length) + " von " + REQUIRED.length + " Übungen pro Tag";
+      txt += "<br>Ø " + Math.round(p.share * 100) + " % der Übungen pro Tag";
     } else {
       txt += p.feel === null ? "kein Gefühls-Wert" : "Gefühl " + p.feel + " von 10";
-      txt += "<br>" + p.done + " von " + REQUIRED.length + " Übungen";
+      txt += "<br>" + p.done + " von " + p.total + " Übungen";
     }
     tip.innerHTML = txt;
     tip.style.display = "block";
@@ -2192,9 +2387,131 @@ function renderChart() {
   wrap.addEventListener("pointerleave", hide);
 })();
 
+/* ---------- Stehzeit-Diagramm ---------- */
+const SH = { w: 340, x0: 26, x1: 330, yTop: 12, yBot: 92, labelY: 106 };
+let standPoints = [];
+
+function standSeries() {
+  const tKey = todayKey();
+  const out = [];
+  if (chartRange === "year") {
+    const now = new Date();
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const y = d.getFullYear(), m = d.getMonth();
+      const days = new Date(y, m + 1, 0).getDate();
+      let sum = 0, cnt = 0;
+      for (let day = 1; day <= days; day++) {
+        const key = dateKey(new Date(y, m, day));
+        if (key > tKey) break;
+        const v = standOf(data[key]);
+        if (v !== null) { sum += v; cnt++; }
+      }
+      out.push({ v: cnt ? sum / cnt : null, days: cnt, tip: MONTHS[m] + " " + y, axis: MONTHS[m].slice(0, 3) });
+    }
+  } else {
+    const days = new Date(calYear, calMonth + 1, 0).getDate();
+    for (let d = 1; d <= days; d++) {
+      const dt = new Date(calYear, calMonth, d);
+      const v = standOf(data[dateKey(dt)]);
+      out.push({ v, days: v === null ? 0 : 1, tip: DOWS[(dt.getDay() + 6) % 7] + ", " + d + ". " + MONTHS[calMonth], axis: String(d) });
+    }
+  }
+  return out;
+}
+
+function renderStandChart() {
+  const wrap = document.getElementById("standWrap");
+  const tip = document.getElementById("standTip");
+  const note = document.getElementById("standNote");
+  const pts = standSeries();
+  standPoints = pts;
+  tip.style.display = "none";
+  const week = standWeek();
+  const goalTxt = week ? "Wochenziel " + week.goal + " Min. (Ø der letzten 7 Tage " + fmtMin(week.avg) + " Min. + 10 %)" : "";
+  const withV = pts.filter(p => p.v !== null);
+  if (!withV.length) {
+    wrap.innerHTML = '<div class="chart-empty">Noch keine Stehzeiten in diesem Zeitraum.<br>Trag sie unter „Zum Tag notieren“ ein oder tippe oben einen Tag an.</div>';
+    wrap.appendChild(tip);
+    note.textContent = goalTxt;
+    return;
+  }
+  const avg = withV.reduce((a, p) => a + p.v, 0) / withV.length;
+  const maxV = Math.max(...withV.map(p => p.v), week ? week.goal : 0, 10);
+  const top = [10, 20, 30, 40, 60, 90, 120, 180, 240, 360, 480, 720, 1440].find(t => t >= maxV) || maxV;
+  const y = v => SH.yBot - (v / top) * (SH.yBot - SH.yTop);
+  const slot = (SH.x1 - SH.x0) / pts.length;
+  const cx = i => SH.x0 + (i + 0.5) * slot;
+  const bw = Math.min(18, Math.max(2, slot - 2));
+
+  let svg = '<svg viewBox="0 0 ' + SH.w + ' 112" role="img" aria-label="Stehzeit in Minuten">';
+  [0, top / 2, top].forEach(v => {
+    svg += '<line class="chart-grid" x1="' + SH.x0 + '" y1="' + y(v).toFixed(1) + '" x2="' + SH.x1 + '" y2="' + y(v).toFixed(1) + '"/>' +
+      '<text class="chart-axis" x="' + (SH.x0 - 6) + '" y="' + (y(v) + 3).toFixed(1) + '" text-anchor="end">' + fmtMin(v) + "</text>";
+  });
+  pts.forEach((p, i) => {
+    if (p.v === null) return;
+    const h = Math.max(1.5, SH.yBot - y(p.v));
+    svg += '<rect class="stand-bar" x="' + (cx(i) - bw / 2).toFixed(1) + '" y="' + (SH.yBot - h).toFixed(1) +
+      '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2"/>';
+  });
+  svg += '<line class="chart-avg" x1="' + SH.x0 + '" y1="' + y(avg).toFixed(1) + '" x2="' + SH.x1 + '" y2="' + y(avg).toFixed(1) + '"/>' +
+    '<text class="chart-axis" x="' + SH.x1 + '" y="' + (y(avg) + 9).toFixed(1) + '" text-anchor="end">Ø ' + fmtMin(avg) + "</text>";
+  if (week) {
+    svg += '<line class="stand-goal-line" x1="' + SH.x0 + '" y1="' + y(week.goal).toFixed(1) + '" x2="' + SH.x1 + '" y2="' + y(week.goal).toFixed(1) + '"/>' +
+      '<text class="stand-goal-txt" x="' + SH.x1 + '" y="' + (y(week.goal) - 3).toFixed(1) + '" text-anchor="end">Ziel ' + week.goal + "</text>";
+  }
+  const every = chartRange === "year" ? 1 : (pts.length > 20 ? 7 : 5);
+  pts.forEach((p, i) => {
+    if (chartRange === "month" && i !== 0 && (i + 1) % every !== 0) return;
+    svg += '<text class="chart-axis" x="' + cx(i).toFixed(1) + '" y="' + SH.labelY + '" text-anchor="middle">' + p.axis + "</text>";
+  });
+  svg += '<g class="chart-cursor" id="standCursor" style="display:none"><line id="standCursorLine" x1="0" y1="' + SH.yTop + '" x2="0" y2="' + SH.yBot + '"/></g></svg>';
+  wrap.innerHTML = svg;
+  wrap.appendChild(tip);
+
+  const longest = Math.max(...withV.map(p => p.v));
+  note.textContent = "Ø " + fmtMin(avg) + " Min. " +
+    (chartRange === "year" ? "über " + withV.length + (withV.length === 1 ? " Monat" : " Monate")
+      : "an " + withV.length + (withV.length === 1 ? " Tag" : " Tagen") + " · längste " + longest + " Min.") +
+    (goalTxt ? " · " + goalTxt : "");
+}
+
+(function setupStandTouch() {
+  const wrap = document.getElementById("standWrap");
+  const tip = document.getElementById("standTip");
+  function hide() {
+    tip.style.display = "none";
+    const cur = document.getElementById("standCursor");
+    if (cur) cur.style.display = "none";
+  }
+  function show(ev) {
+    const cur = document.getElementById("standCursor");
+    if (!cur || !standPoints.length) return;
+    const rect = wrap.getBoundingClientRect();
+    const vbX = ((ev.clientX - rect.left) / rect.width) * SH.w;
+    const slot = (SH.x1 - SH.x0) / standPoints.length;
+    const i = Math.max(0, Math.min(standPoints.length - 1, Math.floor((vbX - SH.x0) / slot)));
+    const p = standPoints[i];
+    const x = SH.x0 + (i + 0.5) * slot;
+    const line = document.getElementById("standCursorLine");
+    line.setAttribute("x1", x); line.setAttribute("x2", x);
+    cur.style.display = "";
+    tip.innerHTML = "<b>" + p.tip + "</b><br>" + (p.v === null ? "keine Stehzeit"
+      : (chartRange === "year" ? "Ø " + fmtMin(p.v) + " Min. aus " + p.days + (p.days === 1 ? " Tag" : " Tagen") : p.v + " Min. am Stück"));
+    tip.style.display = "block";
+    tip.style.left = Math.max(60, Math.min(rect.width - 60, (x / SH.w) * rect.width)) + "px";
+  }
+  wrap.addEventListener("pointerdown", (ev) => { show(ev); wrap.setPointerCapture(ev.pointerId); });
+  wrap.addEventListener("pointermove", (ev) => { if (ev.buttons || ev.pointerType === "mouse") show(ev); });
+  wrap.addEventListener("pointerup", hide);
+  wrap.addEventListener("pointercancel", hide);
+  wrap.addEventListener("pointerleave", hide);
+})();
+
 /* ---------- Übungen im Überblick ---------- */
 let exRange = "month";
-const LEGACY_EXERCISES = { beinheben_seite: "Beinheben in Seitenlage", beinheben_hinten: "Beinheben nach hinten" };
+const LEGACY_EXERCISES = Object.assign({ beinheben_seite: "Beinheben in Seitenlage", beinheben_hinten: "Beinheben nach hinten" }, RETIRED);
 
 function exerciseStats() {
   const tKey = todayKey();
@@ -2496,6 +2813,13 @@ const MUSCLE_MAP = {
   planke:           { bauch: 1, tiefbauch: 1, schultern: 0.5, schraeg: 0.5, gesaess: 0.3 },
   seitplanke:       { schraeg: 1, huefte_aussen: 0.5, tiefbauch: 0.5, schultern: 0.5 },
   kaefer:           { tiefbauch: 1, bauch: 0.5, hueftbeuger: 0.5 },
+  vierfuessler_diagonal: { unterer_ruecken: 1, gesaess: 0.5, tiefbauch: 0.5, schultern: 0.5, oberer_ruecken: 0.5 },
+  curl_up:          { bauch: 1, tiefbauch: 0.5 },
+  fersen_tippen:    { tiefbauch: 1, bauch: 0.5, hueftbeuger: 0.5 },
+  becken_kippen:    { tiefbauch: 0.5, unterer_ruecken: 0.3 },
+  gesaess_dehnung:  { gesaess: 0.3, huefte_aussen: 0.3 },
+  oberschenkel_hinten: { beinrueckseite: 0.3 },
+  wade:             { waden: 0.3 },
   situps:           { bauch: 1, hueftbeuger: 0.5, schraeg: 0.5 },
   beinheben_bauch:  { gesaess: 1, beinrueckseite: 0.5, unterer_ruecken: 0.5 },
   superman:         { unterer_ruecken: 1, oberer_ruecken: 1, gesaess: 0.5, schultern: 0.5 },
@@ -2734,6 +3058,65 @@ document.getElementById("exportBtn").addEventListener("click", async () => {
     }
   } catch (e) { if (e && e.name === "AbortError") return; }
   note.textContent = "Kopieren war nicht möglich – bitte Safari-Berechtigungen prüfen.";
+});
+
+/* Kopie von vor dem Umbau – falls je etwas fehlen sollte */
+(function setupCopyExport() {
+  const btn = document.getElementById("exportCopyBtn");
+  let raw = null;
+  try { raw = localStorage.getItem(COPY_KEY); } catch (e) {}
+  if (!raw) return;
+  btn.hidden = false;
+  btn.addEventListener("click", async () => {
+    const note = document.getElementById("exportNote");
+    try { await navigator.clipboard.writeText(raw); note.textContent = "Kopie von vor dem Umbau in die Zwischenablage kopiert."; return; } catch (e) {}
+    try { if (navigator.share) { await navigator.share({ title: "RückenFit-Kopie", text: raw }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    note.textContent = "Kopieren war nicht möglich – bitte Safari-Berechtigungen prüfen.";
+  });
+})();
+
+/* ---------- Sicherung einfügen ---------- */
+/* Ein Tag aus einer Sicherung: bekannte Felder prüfen, unbekannte unverändert behalten.
+   Alte Sicherungen ohne standMin funktionieren genauso. */
+function normalizeEntry(v) {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  const out = Object.assign({}, v);
+  out.done = Array.isArray(v.done) ? v.done.filter(x => typeof x === "string") : [];
+  out.factors = Array.isArray(v.factors) ? v.factors.filter(x => typeof x === "string") : [];
+  const f = Number(v.feel);
+  out.feel = v.feel != null && Number.isInteger(f) && f >= 1 && f <= 10 ? f : null;
+  const st = parseStand(v.standMin);
+  if (st === null) delete out.standMin; else out.standMin = st;
+  return out;
+}
+function parseBackup(text) {
+  let obj;
+  try { obj = JSON.parse(String(text).trim()); } catch (e) { return null; }
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return null;
+  const days = {};
+  Object.keys(obj).forEach(k => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+    const e = normalizeEntry(obj[k]);
+    if (e) days[k] = e;
+  });
+  return Object.keys(days).length ? days : null;
+}
+document.getElementById("importBtn").addEventListener("click", () => {
+  const note = document.getElementById("importNote");
+  const days = parseBackup(document.getElementById("importText").value);
+  if (!days) { note.textContent = "Das ist keine gültige RückenFit-Sicherung. Bitte den kompletten exportierten Text einfügen."; return; }
+  const n = Object.keys(days).length;
+  const replaced = Object.keys(days).filter(k => data[k]).length;
+  if (!confirm(n + " Tage übernehmen?" + (replaced ? " " + replaced + " vorhandene Tage werden dabei ersetzt." : ""))) return;
+  try { localStorage.setItem("rueckenfit-v1-vor-import", JSON.stringify(data)); } catch (e) {}
+  Object.assign(data, days);
+  migrateSidePlank();
+  save();
+  document.getElementById("importText").value = "";
+  note.textContent = n + " Tage übernommen.";
+  lastExSignature = ""; muLastSig = "";
+  renderToday();
+  renderMonth();
 });
 
 /* ---------- Tabs & Kopfzeile ---------- */
