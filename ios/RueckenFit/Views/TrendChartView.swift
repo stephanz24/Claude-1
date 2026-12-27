@@ -117,13 +117,43 @@ struct TrendChartCard: View {
         }
     }
 
+    /// Alles, was das Stehzeit-Diagramm braucht – vorab gerechnet, damit die Ansicht einfach bleibt
+    private struct StandSummary {
+        let points: [StandPoint]
+        let values: [Double]
+        let average: Double
+        let top: Double
+        let goal: Int?
+        let goalText: String
+        let ticks: [Double]
+    }
+
+    private func standSummary() -> StandSummary {
+        let points = standPoints()
+        let values: [Double] = points.compactMap { $0.value }
+        let week: Store.StandWeek? = store.standWeek()
+        var goalText = ""
+        if let week {
+            goalText = "Wochenziel \(week.goal) Min. (Ø der letzten 7 Tage " + week.average.germanMinutes + " Min. + 10 %)"
+        }
+        let average: Double = values.isEmpty ? 0 : values.reduce(0, +) / Double(values.count)
+        let goalValue: Double = Double(week?.goal ?? 0)
+        let maxValue: Double = max(values.max() ?? 0, goalValue, 10)
+        let steps: [Double] = [10, 20, 30, 40, 60, 90, 120, 180, 240, 360, 480, 720, 1440]
+        let top: Double = steps.first(where: { $0 >= maxValue }) ?? maxValue
+        let ticks: [Double]
+        if range == .year {
+            ticks = points.map { Double($0.id) }
+        } else {
+            ticks = stride(from: 1, through: points.count, by: 7).map { Double($0) }
+        }
+        return StandSummary(points: points, values: values, average: average, top: top,
+                            goal: week?.goal, goalText: goalText, ticks: ticks)
+    }
+
     @ViewBuilder
     private func standSection() -> some View {
-        let points = standPoints()
-        let values = points.compactMap(\.value)
-        let week = store.standWeek()
-        let goalText = week.map { "Wochenziel \($0.goal) Min. (Ø der letzten 7 Tage " + $0.average.germanMinutes + " Min. + 10 %)" } ?? ""
-
+        let sum = standSummary()
         VStack(alignment: .leading, spacing: 4) {
             Text("Stehen am Stück").font(.subheadline.weight(.semibold))
             Text("Minuten ohne Nachwehen – gleicher Zeitraum wie oben")
@@ -132,133 +162,148 @@ struct TrendChartCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
 
-        if values.isEmpty {
+        if sum.values.isEmpty {
             Text("Noch keine Stehzeiten in diesem Zeitraum.\nTrag sie unter „Zum Tag notieren“ ein oder tippe oben einen Tag an.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 18)
-            if !goalText.isEmpty {
-                Text(goalText).font(.footnote).foregroundStyle(.secondary)
+            if !sum.goalText.isEmpty {
+                Text(sum.goalText).font(.footnote).foregroundStyle(.secondary)
             }
         } else {
-            let avg = values.reduce(0, +) / Double(values.count)
-            let maxV = max(values.max() ?? 0, Double(week?.goal ?? 0), 10)
-            let top = [10.0, 20, 30, 40, 60, 90, 120, 180, 240, 360, 480, 720, 1440].first { $0 >= maxV } ?? maxV
-            let n = points.count
-            let ticks: [Double] = range == .year ? points.map { Double($0.id) } : stride(from: 1, through: n, by: 7).map { Double($0) }
-
-            Text(standInfo(points: points, values: values, avg: avg, goalText: goalText))
+            Text(standInfo(sum))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .frame(minHeight: 34, alignment: .top)
                 .padding(.top, 6)
-
-            Chart {
-                ForEach(points.filter { $0.value != nil }) { p in
-                    RectangleMark(
-                        xStart: .value("von", Double(p.id) - 0.38),
-                        xEnd: .value("bis", Double(p.id) + 0.38),
-                        yStart: .value("unten", 0.0),
-                        yEnd: .value("Minuten", p.value ?? 0)
-                    )
-                    .foregroundStyle(Theme.stand)
-                    .cornerRadius(2)
-                }
-                RuleMark(y: .value("Durchschnitt", avg))
-                    .foregroundStyle(Color.secondary.opacity(0.7))
-                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
-                    .annotation(position: .bottom, alignment: .trailing) {
-                        Text("Ø " + avg.germanMinutes).font(.caption2).foregroundStyle(.secondary)
-                    }
-                if let week {
-                    RuleMark(y: .value("Wochenziel", Double(week.goal)))
-                        .foregroundStyle(Theme.green)
-                        .lineStyle(StrokeStyle(lineWidth: 1.5))
-                        .annotation(position: .top, alignment: .trailing) {
-                            Text("Ziel \(week.goal)").font(.caption2.weight(.bold)).foregroundStyle(Theme.green)
-                        }
-                }
-                if let sel = standSelected {
-                    RuleMark(x: .value("Auswahl", Double(sel)))
-                        .foregroundStyle(Color.secondary)
-                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 2]))
-                }
-            }
-            .chartYScale(domain: 0...top)
-            .chartXScale(domain: 0.5...(Double(n) + 0.5))
-            .chartYAxis {
-                AxisMarks(position: .leading, values: [0, top / 2, top]) { _ in
-                    AxisGridLine()
-                    AxisValueLabel()
-                }
-            }
-            .chartXAxis {
-                AxisMarks(values: ticks) { value in
-                    AxisValueLabel {
-                        if let v = value.as(Double.self), let p = points.first(where: { $0.id == Int(v.rounded()) }) {
-                            Text(p.axisLabel)
-                        }
-                    }
-                }
-            }
-            .chartOverlay { proxy in
-                GeometryReader { geo in
-                    Rectangle()
-                        .fill(Color.clear)
-                        .contentShape(Rectangle())
-                        .gesture(
-                            DragGesture(minimumDistance: 0)
-                                .onChanged { g in
-                                    guard let frame = proxy.plotFrame else { return }
-                                    let x = g.location.x - geo[frame].origin.x
-                                    if let v: Double = proxy.value(atX: x) {
-                                        standSelected = min(max(1, Int(v.rounded())), n)
-                                    }
-                                }
-                                .onEnded { _ in standSelected = nil }
-                        )
-                }
-            }
-            .frame(height: 140)
-
-            HStack(spacing: 14) {
-                HStack(spacing: 6) {
-                    RoundedRectangle(cornerRadius: 3).fill(Theme.stand).frame(width: 10, height: 10)
-                    Text("Minuten")
-                }
-                HStack(spacing: 6) {
-                    Rectangle().fill(Color.secondary).frame(width: 12, height: 1)
-                    Text("Durchschnitt")
-                }
-                HStack(spacing: 6) {
-                    Rectangle().fill(Theme.green).frame(width: 12, height: 2)
-                    Text("Wochenziel")
-                }
-            }
-            .font(.caption2)
-            .foregroundStyle(.secondary)
-            .padding(.top, 10)
+            standChart(sum)
+                .frame(height: 140)
+            standLegend()
         }
     }
 
-    private func standInfo(points: [StandPoint], values: [Double], avg: Double, goalText: String) -> String {
-        if let sel = standSelected, let p = points.first(where: { $0.id == sel }) {
+    private func standChart(_ sum: StandSummary) -> some View {
+        let n = sum.points.count
+        let bars = sum.points.filter { $0.value != nil }
+        return Chart {
+            ForEach(bars) { p in
+                standBar(p)
+            }
+            RuleMark(y: .value("Durchschnitt", sum.average))
+                .foregroundStyle(Color.secondary.opacity(0.7))
+                .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                .annotation(position: .bottom, alignment: .trailing) {
+                    Text("Ø " + sum.average.germanMinutes).font(.caption2).foregroundStyle(.secondary)
+                }
+            if let goal = sum.goal {
+                RuleMark(y: .value("Wochenziel", Double(goal)))
+                    .foregroundStyle(Theme.green)
+                    .lineStyle(StrokeStyle(lineWidth: 1.5))
+                    .annotation(position: .top, alignment: .trailing) {
+                        Text("Ziel \(goal)").font(.caption2.weight(.bold)).foregroundStyle(Theme.green)
+                    }
+            }
+            if let sel = standSelected {
+                RuleMark(x: .value("Auswahl", Double(sel)))
+                    .foregroundStyle(Color.secondary)
+                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 2]))
+            }
+        }
+        .chartYScale(domain: 0...sum.top)
+        .chartXScale(domain: 0.5...(Double(n) + 0.5))
+        .chartYAxis {
+            AxisMarks(position: .leading, values: [0, sum.top / 2, sum.top]) { _ in
+                AxisGridLine()
+                AxisValueLabel()
+            }
+        }
+        .chartXAxis {
+            AxisMarks(values: sum.ticks) { value in
+                AxisValueLabel {
+                    Text(standAxisLabel(value.as(Double.self), points: sum.points))
+                }
+            }
+        }
+        .chartOverlay { proxy in
+            GeometryReader { geo in
+                Rectangle()
+                    .fill(Color.clear)
+                    .contentShape(Rectangle())
+                    .gesture(
+                        DragGesture(minimumDistance: 0)
+                            .onChanged { g in
+                                guard let frame = proxy.plotFrame else { return }
+                                let x = g.location.x - geo[frame].origin.x
+                                if let v: Double = proxy.value(atX: x) {
+                                    standSelected = min(max(1, Int(v.rounded())), n)
+                                }
+                            }
+                            .onEnded { _ in standSelected = nil }
+                    )
+            }
+        }
+    }
+
+    private func standBar(_ p: StandPoint) -> some ChartContent {
+        let x = Double(p.id)
+        let v: Double = p.value ?? 0
+        return RectangleMark(
+            xStart: .value("von", x - 0.38),
+            xEnd: .value("bis", x + 0.38),
+            yStart: .value("unten", 0.0),
+            yEnd: .value("Minuten", v)
+        )
+        .foregroundStyle(Theme.stand)
+        .cornerRadius(2)
+    }
+
+    private func standAxisLabel(_ v: Double?, points: [StandPoint]) -> String {
+        guard let v else { return "" }
+        let id = Int(v.rounded())
+        return points.first(where: { $0.id == id })?.axisLabel ?? ""
+    }
+
+    private func standLegend() -> some View {
+        HStack(spacing: 14) {
+            HStack(spacing: 6) {
+                RoundedRectangle(cornerRadius: 3).fill(Theme.stand).frame(width: 10, height: 10)
+                Text("Minuten")
+            }
+            HStack(spacing: 6) {
+                Rectangle().fill(Color.secondary).frame(width: 12, height: 1)
+                Text("Durchschnitt")
+            }
+            HStack(spacing: 6) {
+                Rectangle().fill(Theme.green).frame(width: 12, height: 2)
+                Text("Wochenziel")
+            }
+        }
+        .font(.caption2)
+        .foregroundStyle(.secondary)
+        .padding(.top, 10)
+    }
+
+    private func standInfo(_ sum: StandSummary) -> String {
+        if let sel = standSelected, let p = sum.points.first(where: { $0.id == sel }) {
             guard let v = p.value else { return p.title + " · keine Stehzeit" }
             if range == .year {
-                return p.title + " · Ø " + v.germanMinutes + " Min. aus \(p.days) " + (p.days == 1 ? "Tag" : "Tagen")
+                let dayWord = p.days == 1 ? "Tag" : "Tagen"
+                return p.title + " · Ø " + v.germanMinutes + " Min. aus \(p.days) " + dayWord
             }
             return p.title + " · \(Int(v)) Min. am Stück"
         }
-        var text = "Ø " + avg.germanMinutes + " Min. "
+        let count = sum.values.count
+        var text = "Ø " + sum.average.germanMinutes + " Min. "
         if range == .year {
-            text += "über \(values.count) " + (values.count == 1 ? "Monat" : "Monate")
+            text += "über \(count) " + (count == 1 ? "Monat" : "Monate")
         } else {
-            text += "an \(values.count) " + (values.count == 1 ? "Tag" : "Tagen") + " · längste \(Int(values.max() ?? 0)) Min."
+            let longest = Int(sum.values.max() ?? 0)
+            text += "an \(count) " + (count == 1 ? "Tag" : "Tagen") + " · längste \(longest) Min."
         }
-        return goalText.isEmpty ? text : text + " · " + goalText
+        return sum.goalText.isEmpty ? text : text + " · " + sum.goalText
     }
 
     // MARK: - Diagramm

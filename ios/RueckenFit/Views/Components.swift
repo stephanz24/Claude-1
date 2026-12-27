@@ -269,8 +269,8 @@ struct StandGoalText: View {
     var body: some View {
         Group {
             if let w = store.standWeek() {
-                Text("Wochenziel: ") + Text("\(w.goal) Min.").foregroundColor(Theme.stand).bold()
-                    + Text(" · Ø der letzten 7 Tage " + w.average.germanMinutes + " Min. (\(w.days) " + (w.days == 1 ? "Tag" : "Tage") + ") + 10 %")
+                let goal = Text("\(w.goal) Min.").foregroundColor(Theme.stand).bold()
+                Text("Wochenziel: ") + goal + Text(detail(w))
             } else {
                 Text("Trag ein paar Tage ein – dann gibt es hier Dein Wochenziel.")
             }
@@ -279,6 +279,11 @@ struct StandGoalText: View {
         .foregroundStyle(.secondary)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 6)
+    }
+
+    private func detail(_ w: Store.StandWeek) -> String {
+        let dayWord = w.days == 1 ? "Tag" : "Tage"
+        return " · Ø der letzten 7 Tage \(w.average.germanMinutes) Min. (\(w.days) \(dayWord)) + 10 %"
     }
 }
 
