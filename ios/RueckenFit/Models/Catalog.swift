@@ -74,7 +74,7 @@ enum Catalog {
         Exercise(id: "schulterbruecke", name: "Schulterbrücke", hint: "täglich. Erst Becken aufrichten und Po anspannen, dann nur bis Knie, Hüfte und Schulter eine Linie bilden – nicht höher, kein Hohlkreuz.", level: .kern),
         Exercise(id: "kniebeugen", name: "Kniebeugen", hint: "Gewicht auf den Fersen, Knie über den Füßen, Rücken gerade", level: .kern),
         Exercise(id: "kaefer", name: "Großer Käfer", hint: "Steigerung zum Fersen-Tippen – nur, wenn der Rücken dabei flach am Boden bleibt", level: .optional),
-        Exercise(id: "planke", name: "Planke", hint: "Auf den Unterarmen, 5 × 10 Sekunden, Po fest. Becken hängt nicht durch.", level: .optional),
+        Exercise(id: "planke", name: "Planke", hint: "Auf den Unterarmen, 5 × 10 Sekunden, Po fest. Becken hängt nicht durch. Spürst Du es im unteren Rücken: abbrechen.", level: .optional),
         Exercise(id: "liegestuetze", name: "Liegestütze", hint: "Becken hängt nicht durch.", level: .optional),
         Exercise(id: "beindrehen_seite", name: "Beindrehen in Seitenlage", hint: "Bein hinten nach oben drehen, mit Thera-Band – Becken bleibt ruhig, kein Hohlkreuz", level: .optional),
         Exercise(id: "beinpresse", name: "Beinpresse", hint: "Rücken und Becken fest an der Lehne, Knie nicht ganz durchstrecken – im Studio statt Kniebeugen", level: .studio),
