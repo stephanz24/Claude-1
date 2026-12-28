@@ -21,6 +21,7 @@ struct TodayView: View {
                 BoosterCard()
 
                 Card(title: "Deine Übungen heute", subtitle: "Einfach antippen zum Abhaken") {
+                    LevelLegend()
                     ExerciseList(key: key, showStreaks: true)
                     ProgressRow(done: entry.requiredDone(for: key), total: Catalog.requiredTotal(key))
                 }

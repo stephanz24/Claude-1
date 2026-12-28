@@ -5,7 +5,35 @@ struct Exercise: Identifiable, Hashable {
     let name: String
     var hint: String? = nil
     var isWorkout: Bool = false
+    /// Extra: gibt Bonus, zählt nicht zum Tages-Soll
     var isOptional: Bool = false
+    var level: Level? = nil
+    /// Überschreibt die Gruppe in der Liste
+    var section: ListSection? = nil
+
+    enum Level: Hashable {
+        /// Tägliches Kern-Programm (= Tages-Soll)
+        case kern
+        /// Wenn Zeit ist
+        case optional
+        /// Nur mit Gerät im Fitnessstudio
+        case studio
+    }
+}
+
+/// Abschnitte der Übungsliste, in der Reihenfolge des Trainings
+enum ListSection: Hashable {
+    case aufwaermen, mobil, dehnen, kraft, workout
+
+    var label: String {
+        switch self {
+        case .aufwaermen: return "Aufwärmen"
+        case .mobil: return "Mobilisieren"
+        case .dehnen: return "Dehnen"
+        case .kraft: return "Kräftigen"
+        case .workout: return "Workouts"
+        }
+    }
 }
 
 struct Factor: Identifiable, Hashable {
@@ -21,40 +49,45 @@ struct Factor: Identifiable, Hashable {
 enum Catalog {
     static let motto = ["Erst mobilisieren", "Dann Gegenrichtung aufdehnen", "Und dann kräftigen"]
 
-    /// Reihenfolge = Reihenfolge in der App: Mobilisieren, Dehnen, Kräftigen, Workouts.
-    /// Hintergrund: Gleitwirbel L5/S1 – keine Übungen mit Rückstreckung oder in Bauchlage.
+    /// Reihenfolge = Ablauf beim Training: Aufwärmen (Laufband / Peloton), Mobilisieren, Dehnen,
+    /// Kräftigen, Workouts. Hintergrund: Gleitwirbel L5/S1 – keine Rückstreckung, keine Bauchlage.
     static let exercises: [Exercise] = [
+        // Aufwärmen
+        Exercise(id: "gehen", name: "Nordic Walking / Wandern / strammes Gehen", hint: "Laufband oder draußen, am besten bergauf (9 bis 12 % Steigung).", isWorkout: true, isOptional: true, section: .aufwaermen),
+        Exercise(id: "cycling", name: "Indoor Cycling (Peloton)", hint: "extra – zählt nicht zum Tages-Soll", isWorkout: true, isOptional: true, section: .aufwaermen),
         // Mobilisieren
-        Exercise(id: "transversus", name: "Transversus aktivieren", hint: "tiefe Bauchmuskulatur: Bauchnabel sanft nach innen ziehen, ohne die Luft anzuhalten"),
-        Exercise(id: "bauchatmung", name: "Bauchatmung", hint: "ruhig in den Bauch atmen, Rippen weit werden lassen"),
-        Exercise(id: "becken_kippen", name: "Becken kippen im Stehen", hint: "10-mal ins Hohlkreuz kippen und wieder aufrichten, um die aufgerichtete Position zu finden"),
+        Exercise(id: "transversus", name: "Transversus aktivieren", hint: "tiefe Bauchmuskulatur: Bauchnabel sanft nach innen ziehen, ohne die Luft anzuhalten – gern zusammen mit der Bauchatmung", level: .kern),
+        Exercise(id: "becken_kippen", name: "Becken kippen im Stehen", hint: "10-mal ins Hohlkreuz kippen und wieder aufrichten, um die aufgerichtete Position zu finden", level: .kern),
+        Exercise(id: "bauchatmung", name: "Bauchatmung", hint: "ruhig in den Bauch atmen, Rippen weit werden lassen – lässt sich gut mit Transversus zusammen machen", level: .optional),
         // Dehnen
-        Exercise(id: "stretching_seite", name: "Stretching in die Seite", hint: "links + rechts, Innenseiten der Oberschenkel dehnen – gern mehrfach am Tag"),
-        Exercise(id: "hueftbeuger", name: "Streckung des Hüftbeugers", hint: "Becken aufrichten, Po anspannen, kein Hohlkreuz. Links und rechts."),
-        Exercise(id: "gesaess_dehnung", name: "Gesäß-Dehnung", hint: "Rückenlage, Knöchel aufs andere Knie, heranziehen. 2 × 30 bis 45 Sekunden pro Seite."),
-        Exercise(id: "oberschenkel_hinten", name: "Oberschenkel hinten", hint: "im Liegen Bein hoch, Knie leicht gebeugt. 2 × 30 bis 45 Sekunden pro Seite, sanft."),
-        Exercise(id: "wade", name: "Wade dehnen", hint: "an der Wand, 2 × 30 bis 45 Sekunden pro Seite"),
+        Exercise(id: "stretching", name: "Lower Body Stretch (Peloton)", hint: "extra – deckt Hüftbeuger, Oberschenkel hinten, Gesäß und Wade weitgehend ab", isWorkout: true, isOptional: true, section: .dehnen),
+        Exercise(id: "hueftbeuger", name: "Streckung des Hüftbeugers", hint: "Becken aufrichten, Po anspannen, kein Hohlkreuz. Links und rechts.", level: .kern),
+        Exercise(id: "oberschenkel_hinten", name: "Oberschenkel hinten", hint: "im Liegen Bein hoch, Knie leicht gebeugt. 2 × 30 bis 45 Sekunden pro Seite, sanft.", level: .kern),
+        Exercise(id: "gesaess_dehnung", name: "Gesäß-Dehnung", hint: "Rückenlage, Knöchel aufs andere Knie, heranziehen. 2 × 30 bis 45 Sekunden pro Seite.", level: .optional),
+        Exercise(id: "wade", name: "Wade dehnen", hint: "an der Wand, 2 × 30 bis 45 Sekunden pro Seite", level: .optional),
+        Exercise(id: "stretching_seite", name: "Stretching in die Seite", hint: "links + rechts, Innenseiten der Oberschenkel dehnen – gern mehrfach am Tag", level: .optional),
         // Kräftigen
-        Exercise(id: "liegestuetze", name: "Liegestütze", hint: "Becken hängt nicht durch."),
-        Exercise(id: "planke", name: "Planke", hint: "Auf den Unterarmen, 5 × 10 Sekunden, Po fest. Becken hängt nicht durch."),
-        Exercise(id: "seitplanke", name: "Seitplanke", hint: "rechts und links"),
-        Exercise(id: "kaefer", name: "Großer Käfer"),
-        Exercise(id: "vierfuessler_diagonal", name: "Vierfüßler diagonal", hint: "rechter Arm vor, linkes Bein zurück, nur bis Hüfthöhe, 5 bis 8 Sekunden halten, 6 pro Seite. Rücken und Becken bleiben ruhig."),
-        Exercise(id: "curl_up", name: "Curl-up", hint: "Rückenlage, ein Bein angewinkelt, Hände unter die Lendenwirbelsäule, Kopf und Schultern 2 cm anheben, 8 Sekunden, 6-mal"),
-        Exercise(id: "fersen_tippen", name: "Fersen-Tippen", hint: "Rückenlage, Beine 90 Grad, abwechselnd eine Ferse zum Boden senken. Rücken bleibt flach."),
-        Exercise(id: "kniebeugen", name: "Kniebeugen", hint: "Gewicht auf den Fersen, Knie über den Füßen, Rücken gerade"),
-        Exercise(id: "beinpresse", name: "Beinpresse", hint: "Rücken und Becken fest an der Lehne, Knie nicht ganz durchstrecken"),
-        Exercise(id: "adduktoren", name: "Adduktoren-Maschine", hint: "Beine gegen den Widerstand zusammendrücken – Innenseite der Oberschenkel, langsam zurück"),
-        Exercise(id: "abduktoren", name: "Abduktoren-Maschine", hint: "Beine gegen den Widerstand auseinanderdrücken – äußere Hüfte und Gesäß, Becken ruhig"),
-        Exercise(id: "beindrehen_seite", name: "Beindrehen in Seitenlage", hint: "Bein hinten nach oben drehen, mit Thera-Band"),
-        Exercise(id: "schulterbruecke", name: "Schulterbrücke", hint: "täglich"),
+        Exercise(id: "curl_up", name: "Curl-up", hint: "Rückenlage, ein Bein angewinkelt, Hände unter die Lendenwirbelsäule, Kopf und Schultern 2 cm anheben, 8 Sekunden, 6-mal", level: .kern),
+        Exercise(id: "seitplanke", name: "Seitplanke", hint: "rechts und links", level: .kern),
+        Exercise(id: "vierfuessler_diagonal", name: "Vierfüßler diagonal", hint: "rechter Arm vor, linkes Bein zurück, nur bis Hüfthöhe, 5 bis 8 Sekunden halten, 6 pro Seite. Rücken und Becken bleiben ruhig.", level: .kern),
+        Exercise(id: "fersen_tippen", name: "Fersen-Tippen", hint: "Rückenlage, Beine 90 Grad, abwechselnd eine Ferse zum Boden senken. Rücken bleibt flach.", level: .kern),
+        Exercise(id: "schulterbruecke", name: "Schulterbrücke", hint: "täglich. Erst Becken aufrichten und Po anspannen, dann nur bis Knie, Hüfte und Schulter eine Linie bilden – nicht höher, kein Hohlkreuz.", level: .kern),
+        Exercise(id: "kniebeugen", name: "Kniebeugen", hint: "Gewicht auf den Fersen, Knie über den Füßen, Rücken gerade", level: .kern),
+        Exercise(id: "kaefer", name: "Großer Käfer", hint: "Steigerung zum Fersen-Tippen – nur, wenn der Rücken dabei flach am Boden bleibt", level: .optional),
+        Exercise(id: "planke", name: "Planke", hint: "Auf den Unterarmen, 5 × 10 Sekunden, Po fest. Becken hängt nicht durch.", level: .optional),
+        Exercise(id: "liegestuetze", name: "Liegestütze", hint: "Becken hängt nicht durch.", level: .optional),
+        Exercise(id: "beindrehen_seite", name: "Beindrehen in Seitenlage", hint: "Bein hinten nach oben drehen, mit Thera-Band – Becken bleibt ruhig, kein Hohlkreuz", level: .optional),
+        Exercise(id: "beinpresse", name: "Beinpresse", hint: "Rücken und Becken fest an der Lehne, Knie nicht ganz durchstrecken – im Studio statt Kniebeugen", level: .studio),
+        Exercise(id: "adduktoren", name: "Adduktoren-Maschine", hint: "Beine gegen den Widerstand zusammendrücken – Innenseite der Oberschenkel, langsam zurück", level: .studio),
+        Exercise(id: "abduktoren", name: "Abduktoren-Maschine", hint: "Beine gegen den Widerstand auseinanderdrücken – äußere Hüfte und Gesäß, Becken ruhig. Im Studio statt Beindrehen.", level: .studio),
         // Workouts
         Exercise(id: "pilates", name: "Pilates Workout", isWorkout: true),
-        Exercise(id: "cycling", name: "Indoor Cycling", hint: "extra – zählt nicht zum Tages-Soll", isWorkout: true, isOptional: true),
-        Exercise(id: "gehen", name: "Nordic Walking / Wandern / strammes Gehen", hint: "Laufband oder draußen, am besten bergauf (9 bis 12 % Steigung).", isWorkout: true, isOptional: true),
         Exercise(id: "yoga", name: "Yoga", hint: "extra – zählt nicht zum Tages-Soll", isWorkout: true, isOptional: true),
-        Exercise(id: "stretching", name: "Stretching", hint: "extra – zählt nicht zum Tages-Soll", isWorkout: true, isOptional: true),
     ]
+
+    /// Kern-Programm: so viele Übungen umfasst das Tages-Soll ab `sollSwitch`. Jede Übung der Liste
+    /// zählt dafür (z. B. im Studio Beinpresse statt Kniebeugen) – nur Extras geben stattdessen Bonus.
+    static let kernIDs: [String] = exercises.filter { $0.level == .kern }.map(\.id)
 
     /// Stillgelegte Übungen (Rückstreckung / Bauchlage): nicht mehr im Plan, bleiben aber in
     /// Verlauf und Statistik. An Tagen vor `sollSwitch` zählen sie weiter zum damaligen Soll.
@@ -75,12 +108,19 @@ enum Catalog {
 
     /// Tages-Soll des jeweiligen Tages: alte Tage behalten das Soll, das damals galt
     static func requiredTotal(_ key: String) -> Int {
-        key < sollSwitch ? oldSoll : required.count
+        key < sollSwitch ? oldSoll : kernIDs.count
     }
 
     /// Gruppe für die Zwischenüberschriften der Liste
-    static func group(_ exercise: Exercise) -> IconCategory {
-        exercise.isWorkout ? .workout : (icons[exercise.id]?.category ?? .kraft)
+    static func group(_ exercise: Exercise) -> ListSection {
+        if let section = exercise.section { return section }
+        if exercise.isWorkout { return .workout }
+        switch icons[exercise.id]?.category ?? .kraft {
+        case .mobil: return .mobil
+        case .dehnen: return .dehnen
+        case .kraft: return .kraft
+        case .workout: return .workout
+        }
     }
 
     /// Ab 10 Übungen zählt der Tag voll – fest, egal wie lang die Liste wird

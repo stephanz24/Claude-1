@@ -131,6 +131,10 @@ struct ExerciseRow: View {
                             .font(.body.weight(.medium))
                             .strikethrough(done)
                             .foregroundStyle(done ? Color.secondary : Color.primary)
+                        if let level = exercise.level {
+                            LevelChip(level: level)
+                                .opacity(done ? 0.6 : 1)
+                        }
                         if let streak, streak.count >= 2 {
                             streakChip(streak)
                         }
@@ -205,6 +209,48 @@ struct ExerciseList: View {
                 }
             }
         }
+    }
+}
+
+/// Markierung: ★ Kern / optional / 🏋️ Studio
+struct LevelChip: View {
+    let level: Exercise.Level
+    private static let studioBackground = Color(hex: 0x3570C9).opacity(0.14)
+    private static let studioText = Color.adaptive(light: 0x2D5FA8, dark: 0x8FB6F0)
+
+    var body: some View {
+        switch level {
+        case .kern:
+            chip("★ Kern").foregroundStyle(.white).background(Theme.green, in: Capsule())
+        case .optional:
+            chip("optional").foregroundStyle(.secondary).overlay(Capsule().strokeBorder(Theme.line, lineWidth: 1))
+        case .studio:
+            chip("🏋️ Studio").foregroundStyle(Self.studioText).background(Self.studioBackground, in: Capsule())
+        }
+    }
+
+    private func chip(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 10, weight: .bold))
+            .padding(.horizontal, 6)
+            .padding(.vertical, 3)
+            .fixedSize()
+    }
+}
+
+/// Erklärung der Markierungen über der Liste
+struct LevelLegend: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 6) { LevelChip(level: .kern); Text("täglich, Dein Tages-Soll (ca. 20–25 Min.)") }
+            HStack(spacing: 14) {
+                HStack(spacing: 6) { LevelChip(level: .optional); Text("wenn Zeit ist") }
+                HStack(spacing: 6) { LevelChip(level: .studio); Text("nur mit Gerät") }
+            }
+        }
+        .font(.caption2)
+        .foregroundStyle(.secondary)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

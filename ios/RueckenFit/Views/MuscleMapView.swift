@@ -87,13 +87,15 @@ enum MuscleText {
             ?? Catalog.legacyExercises.first { $0.id == id }?.name ?? id
     }
 
-    /// Passende Übung: höchste Wirkung, Pflicht-Übungen vor Workouts
+    /// Passende Übung: höchste Wirkung, Kern vor optional vor Studio, Übungen vor Workouts
     static func bestExercise(for mid: String) -> Exercise? {
         var best: Exercise? = nil
         var score = 0.0
         for ex in Catalog.exercises {
             let w = Muscles.map[ex.id]?[mid] ?? 0
-            let sc = w - (ex.isWorkout ? 0.05 : 0)
+            let workoutPenalty = ex.isWorkout ? 0.05 : 0.0
+            let levelPenalty = ex.level == .studio ? 0.04 : (ex.level == .optional ? 0.02 : 0.0)
+            let sc = w - workoutPenalty - levelPenalty
             if w >= 0.5 && sc > score { best = ex; score = sc }
         }
         return best

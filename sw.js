@@ -1,4 +1,4 @@
-const CACHE = "rueckenfit-v28";
+const CACHE = "rueckenfit-v29";
 const ASSETS = [
   ".",
   "index.html",

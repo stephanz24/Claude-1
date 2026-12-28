@@ -6,17 +6,21 @@ installieren kannst. Kein App Store, kein Account, keine Kosten.
 
 ## Funktionen
 
-- **Tägliche Übungsliste zum Abhaken**, gegliedert nach Mobilisieren,
-  Dehnen, Kräftigen und Workouts. Ausgelegt für einen Gleitwirbel L5/S1:
-  keine Übungen mit Rückstreckung oder in Bauchlage.
-  - Mobilisieren: Transversus aktivieren, Bauchatmung, Becken kippen im Stehen
-  - Dehnen: Stretching in die Seite, Streckung des Hüftbeugers, Gesäß-Dehnung,
-    Oberschenkel hinten, Wade dehnen
-  - Kräftigen: Liegestütze, Planke, Seitplanke, Großer Käfer, Vierfüßler
-    diagonal, Curl-up, Fersen-Tippen, Kniebeugen, Beinpresse, Adduktoren- und
-    Abduktoren-Maschine, Beindrehen in Seitenlage (Thera-Band), Schulterbrücke
-  - Workouts: Pilates, dazu als Extra (zählt nicht zum Tages-Soll) Indoor
-    Cycling, Nordic Walking / Wandern / strammes Gehen, Yoga und Stretching
+- **Tägliche Übungsliste zum Abhaken**, in der Reihenfolge des Trainings:
+  Aufwärmen, Mobilisieren, Dehnen, Kräftigen, Workouts. Ausgelegt für einen
+  Gleitwirbel L5/S1: keine Übungen mit Rückstreckung oder in Bauchlage.
+  Markiert als **★ Kern** (täglich, = Tages-Soll von 10), **optional**
+  (wenn Zeit ist) und **🏋️ Studio** (nur mit Gerät). Für das Soll zählt
+  jede Übung der Liste, im Studio also z. B. Beinpresse statt Kniebeugen.
+  - Aufwärmen (Extra): Laufband / Nordic Walking / Wandern, Indoor Cycling (Peloton)
+  - Mobilisieren: Transversus ★, Becken kippen im Stehen ★, Bauchatmung
+  - Dehnen: Lower Body Stretch (Peloton, Extra), Hüftbeuger ★, Oberschenkel
+    hinten ★, Gesäß-Dehnung, Wade dehnen, Stretching in die Seite
+  - Kräftigen: Curl-up ★, Seitplanke ★, Vierfüßler diagonal ★, Fersen-Tippen ★,
+    Schulterbrücke ★, Kniebeugen ★, Großer Käfer, Planke, Liegestütze,
+    Beindrehen in Seitenlage; im Studio Beinpresse, Adduktoren- und
+    Abduktoren-Maschine
+  - Workouts: Pilates (zählt als voller Tag), Yoga (Extra)
 - **Frühere Übungen:** Sit-ups, Beinheben in Bauchlage und Superman sind
   seit dem 28. Dezember 2026 stillgelegt. Sie bleiben in Verlauf und
   Statistik (grau, „früher“); Tage davor werden weiter mit dem damaligen
@@ -33,7 +37,7 @@ installieren kannst. Kein App Store, kein Account, keine Kosten.
   Medaille 9, Krone 10), damit es auch zwischen 7 und 9 sichtbar
   weiterwächst. Der Booster (0–10) ist ein gewichteter Schnitt der
   letzten 14 Tage: 10 Übungen oder Pilates = voller Tag, weniger zählt
-  anteilig, Cycling, Gehen, Yoga und Stretching geben einen Bonus. Pausen lassen den
+  anteilig, Gehen, Peloton, Lower Body Stretch und Yoga geben einen Bonus. Pausen lassen den
   Muskel wieder schrumpfen. Bei „Bewegung reduzieren“ steht das
   Männchen still
 - **Muskel-Karte:** In der Übersicht zeigt ein Körper (vorne und hinten),
