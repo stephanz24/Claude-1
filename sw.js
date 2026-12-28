@@ -1,4 +1,4 @@
-const CACHE = "rueckenfit-v30";
+const CACHE = "rueckenfit-v31";
 const ASSETS = [
   ".",
   "index.html",
@@ -7,6 +7,15 @@ const ASSETS = [
   "icons/icon-192.png",
   "icons/icon-512.png",
   "icons/apple-touch-icon.png",
+  "figur/muede.webp",
+  "figur/winken.webp",
+  "figur/flex.webp",
+  "figur/flex_max.webp",
+  "figur/jubel.webp",
+  "figur/knie_oben.webp",
+  "figur/knie_unten.webp",
+  "figur/liege_oben.webp",
+  "figur/liege_unten.webp",
 ];
 
 self.addEventListener("install", (e) => {
