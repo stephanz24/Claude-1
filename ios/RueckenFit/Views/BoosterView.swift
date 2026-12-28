@@ -53,7 +53,7 @@ struct BoosterCard: View {
                     .foregroundStyle(.secondary)
             }
 
-            Text("Der Booster zeigt, wie regelmäßig Du in den letzten zwei Wochen trainiert hast – die letzten Tage zählen am meisten. \(Catalog.goodMin) Übungen (z. B. alle Kern-Übungen) oder Pilates = voller Tag, weniger zählt anteilig, Laufband/Gehen, Peloton, Lower Body Stretch und Yoga geben einen Bonus. Je mehr Punkte, desto mehr traut sich Dein Männchen zu – Pausen machen es wieder müde.")
+            Text("Der Booster zeigt, wie regelmäßig Du in den letzten zwei Wochen trainiert hast – die letzten Tage zählen am meisten. \(Catalog.kernIDs.count) Übungen (z. B. alle Kern-Übungen) oder Pilates = voller Tag, weniger zählt anteilig, Lower Body Stretch und Yoga geben einen Bonus. Je mehr Punkte, desto mehr traut sich Dein Männchen zu – Pausen machen es wieder müde.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .padding(.top, 12)
@@ -71,7 +71,7 @@ struct BoosterCard: View {
             items: BFUnlock.items(for: b.power),
             todayTicks: store.entry(today).done.count,
             todayFull: credit >= 1,
-            missing: max(1, Int((Double(Catalog.goodMin) * (1 - credit) - 0.001).rounded(.up)))
+            missing: max(1, Int((Double(Catalog.fullDayMin(today)) * (1 - credit) - 0.001).rounded(.up)))
         )
     }
 
@@ -147,7 +147,7 @@ final class BoosterDirector {
     private var lastGreet = -1e9
     private var lastFrame = 0.0
     /// Für das kurze Überblenden beim Bildwechsel
-    private(set) var fromImage: BFImage? = nil
+    private(set) var fromPose: BFPose? = nil
     private(set) var switchAt = 0.0
 
     static func now() -> Double { Date().timeIntervalSinceReferenceDate }
@@ -235,7 +235,7 @@ final class BoosterDirector {
         if reduceMotion {
             pose = BFPose()
             pose.image = BFImage.base(power: state?.power ?? 0, isMax: state?.isMax ?? false)
-            fromImage = nil
+            fromPose = nil
             return pose
         }
         let dt = min(0.1, max(0, t - (lastFrame == 0 ? t : lastFrame)))
@@ -253,14 +253,14 @@ final class BoosterDirector {
 
         let target: BFPose
         if let a = action {
-            target = a.pose(min(1, (t - actStart) / actDur), isMax: state?.isMax ?? false)
+            target = a.pose(elapsed: t - actStart, base: BFImage.base(power: state?.power ?? 0, isMax: state?.isMax ?? false))
         } else {
             target = idlePose(t)
         }
-        let before = pose.image
+        let before = pose
         pose.approach(target, k: 1 - exp(-dt * 18))
-        if pose.image != before {
-            fromImage = before
+        if pose.layerID != before.layerID {
+            fromPose = before
             switchAt = t
         }
         return pose
@@ -345,7 +345,7 @@ struct BoosterStageView: View {
         if s.isMax { drawRays(&c, X: X, t: t) }
 
         // Schatten
-        let wide = pose.image.isPushup ? 1.9 : (pose.image == .muede ? 1.4 : 1)
+        let wide = pose.isPushup ? 1.9 : (pose.isSitting ? 1.4 : 1)
         let sw = 1 - min(0.5, pose.lift / 40)
         let rx = 34 * wide * sw
         let shade = colorScheme == .dark ? Color.black.opacity(0.35) : BFColors.ink.opacity(0.13)
@@ -353,8 +353,8 @@ struct BoosterStageView: View {
 
         drawFigure(&c, pose: pose, X: X, t: t)
 
-        if pose.image == .muede && !reduceMotion { drawZzz(&c, X: X, t: t) }
-        if s.stage >= 3 && !pose.image.isPushup { drawSparkles(&c, X: X, t: t) }
+        if pose.anim == nil && pose.image == .muede && !reduceMotion { drawZzz(&c, X: X, t: t) }
+        if s.stage >= 3 && !pose.isPushup { drawSparkles(&c, X: X, t: t) }
 
         // Sprechblase
         if let text = director.bubble { drawBubble(&c, text: text, X: X, lift: pose.lift, t: t, width: 320) }
@@ -368,13 +368,28 @@ struct BoosterStageView: View {
             l.translateBy(x: X, y: Self.ground - pose.lift)
             l.rotate(by: .degrees(pose.rot))
             l.scaleBy(x: pose.sx, y: pose.sy)
-            if let from = director.fromImage, f < 1 {
+            if let from = director.fromPose, f < 1 {
                 l.opacity = 1 - f
-                l.draw(l.resolve(Image(from.assetName)), in: rect)
+                Self.drawLayer(&l, from, rect)
                 l.opacity = f
             }
-            l.draw(l.resolve(Image(pose.image.assetName)), in: rect)
+            Self.drawLayer(&l, pose, rect)
         }
+    }
+
+    /// Standbild oder Bild einer Bewegung in das Figuren-Rechteck zeichnen
+    private static func drawLayer(_ l: inout GraphicsContext, _ p: BFPose, _ rect: CGRect) {
+        if let a = p.anim {
+            let frames = BFFrames.frames(a)
+            if frames.indices.contains(p.frame) {
+                let sx = rect.width / 512, sy = rect.height / 478
+                let r = CGRect(x: rect.minX + a.x * sx, y: rect.minY + a.y * sy, width: a.w * sx, height: a.h * sy)
+                l.draw(l.resolve(Image(decorative: frames[p.frame], scale: 1)), in: r)
+                return
+            }
+        }
+        // Bildleiste fehlt: Standbild zeigen
+        l.draw(l.resolve(Image(p.image.assetName)), in: rect)
     }
 
     private func drawRays(_ c: inout GraphicsContext, X: Double, t: Double) {

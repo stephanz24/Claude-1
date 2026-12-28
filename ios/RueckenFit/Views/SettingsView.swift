@@ -55,7 +55,7 @@ struct SettingsView: View {
                 Section {
                     LabeledContent("Version", value: appVersion)
                     LabeledContent("Tages-Soll", value: "\(Catalog.kernIDs.count) Übungen")
-                    LabeledContent("Guter Tag ab", value: "\(Catalog.goodMin) Übungen")
+                    LabeledContent("Guter Tag ab", value: "\(Catalog.kernIDs.count) Übungen")
                 } header: {
                     Text("Über")
                 }

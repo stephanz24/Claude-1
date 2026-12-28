@@ -7,6 +7,8 @@ struct Exercise: Identifiable, Hashable {
     var isWorkout: Bool = false
     /// Extra: gibt Bonus, zählt nicht zum Tages-Soll
     var isOptional: Bool = false
+    /// War vor `Catalog.sollSwitch` ein Extra – an alten Tagen zählt es weiter als Bonus
+    var wasExtra: Bool = false
     var level: Level? = nil
     /// Überschreibt die Gruppe in der Liste
     var section: ListSection? = nil
@@ -53,8 +55,8 @@ enum Catalog {
     /// Kräftigen, Workouts. Hintergrund: Gleitwirbel L5/S1 – keine Rückstreckung, keine Bauchlage.
     static let exercises: [Exercise] = [
         // Aufwärmen
-        Exercise(id: "gehen", name: "Nordic Walking / Wandern / strammes Gehen", hint: "Laufband oder draußen, am besten bergauf (9 bis 12 % Steigung).", isWorkout: true, isOptional: true, section: .aufwaermen),
-        Exercise(id: "cycling", name: "Indoor Cycling (Peloton)", hint: "extra – zählt nicht zum Tages-Soll", isWorkout: true, isOptional: true, section: .aufwaermen),
+        Exercise(id: "gehen", name: "Zügiges Gehen / Wandern (30 Min.)", hint: "am besten bergauf auf dem Laufband (9 bis 12 % Steigung, nicht am Geländer festhalten) oder wandern. Bergab kleine Schritte.", isWorkout: true, wasExtra: true, level: .kern, section: .aufwaermen),
+        Exercise(id: "cycling", name: "Indoor Cycling (Peloton)", hint: "zählt statt Gehen zum Tages-Soll", isWorkout: true, wasExtra: true, section: .aufwaermen),
         // Mobilisieren
         Exercise(id: "transversus", name: "Transversus aktivieren", hint: "tiefe Bauchmuskulatur: Bauchnabel sanft nach innen ziehen, ohne die Luft anzuhalten – gern zusammen mit der Bauchatmung", level: .kern),
         Exercise(id: "becken_kippen", name: "Becken kippen im Stehen", hint: "10-mal ins Hohlkreuz kippen und wieder aufrichten, um die aufgerichtete Position zu finden", level: .kern),
@@ -124,7 +126,19 @@ enum Catalog {
     }
 
     /// Ab 10 Übungen zählt der Tag voll – fest, egal wie lang die Liste wird
-    static let goodMin: Int = min(10, required.count)
+    /// Vor `sollSwitch` zählte ein Tag ab 10 Übungen voll
+    static let goodMin: Int = 10
+
+    /// Ab so vielen Übungen zählt ein Tag voll: alte Tage 10, neue Tage das ganze Kern-Programm
+    static func fullDayMin(_ key: String) -> Int { key < sollSwitch ? goodMin : kernIDs.count }
+
+    /// Übungen, die vor `sollSwitch` Extras waren (Gehen, Peloton)
+    static let wasExtraIDs: Set<String> = Set(exercises.filter(\.wasExtra).map(\.id))
+
+    /// Gibt diese Übung an diesem Tag Bonus statt fürs Soll zu zählen?
+    static func isExtra(_ exercise: Exercise, on key: String) -> Bool {
+        exercise.isOptional || (exercise.wasExtra && key < sollSwitch)
+    }
 
     static let factors: [Factor] = [
         Factor(id: "schmerzmittel", name: "Schmerzmittel genommen", short: "Schmerzmittel", icon: "💊", color: Color(hex: 0xE05D5D)),

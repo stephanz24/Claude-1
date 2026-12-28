@@ -1,16 +1,15 @@
 import SwiftUI
+import UIKit
 
-// Booster-Männchen: gezeichnete Bilder (Assets bf_*), Posen und Bewegungsabläufe.
+// Booster-Männchen: gezeichnete Standbilder (Assets bf_*), Bewegungen als Bildfolgen (Figur/bf_*.webp).
 // Bühnen-Koordinaten wie in der Web-App: 320 breit, y von -30 bis 170, Boden bei y = 161,5.
 // Alle Bilder haben dieselbe Bodenlinie (bei 98,74 % ihrer Höhe).
 
-/// Die Bilder des Männchens
+/// Standbilder des Männchens für die Ruhepose
 enum BFImage: String, CaseIterable {
-    case muede, winken, flex, flexMax = "flex_max", jubel
-    case knieOben = "knie_oben", knieUnten = "knie_unten", liegeOben = "liege_oben", liegeUnten = "liege_unten"
+    case muede, winken, flex, flexMax = "flex_max"
 
     var assetName: String { "bf_" + rawValue }
-    var isPushup: Bool { self == .liegeOben || self == .liegeUnten }
 
     /// Grundpose nach Booster-Stand
     static func base(power: Double, isMax: Bool) -> BFImage {
@@ -20,13 +19,62 @@ enum BFImage: String, CaseIterable {
     }
 }
 
-/// Was gerade gezeigt wird: Bild plus kleine Verschiebung
+/// Eine Bewegung als Bildfolge aus einem kurzen Video (Figur/bf_<name>.webp, Raster mit `cols` Spalten).
+/// x/y/w/h: Ausschnitt im 512 × 478-Raster der Standbilder (y < 0 = über dem Kopf).
+struct BFAnim {
+    let name: String
+    let n: Int
+    let fps: Double
+    let cols: Int
+    let x: Double, y: Double, w: Double, h: Double
+
+    var duration: Double { Double(n) / fps }
+
+    // BF_ANIMS: aus der Bildaufbereitung (wie in index.html)
+    static let wave = BFAnim(name: "wave", n: 48, fps: 12, cols: 8, x: 105, y: 3, w: 254, h: 471)
+    static let yawn = BFAnim(name: "yawn", n: 48, fps: 12, cols: 8, x: 3, y: -9, w: 509, h: 483)
+    static let squat = BFAnim(name: "squat", n: 48, fps: 12, cols: 8, x: 175, y: 6, w: 290, h: 468)
+    static let pushup = BFAnim(name: "pushup", n: 48, fps: 12, cols: 8, x: 0, y: 162, w: 488, h: 312)
+    static let flex = BFAnim(name: "flex", n: 48, fps: 12, cols: 8, x: 134, y: 2, w: 251, h: 472)
+    static let cheer = BFAnim(name: "cheer", n: 48, fps: 12, cols: 8, x: 132, y: -62, w: 268, h: 539)
+    // END BF_ANIMS
+}
+
+/// Einzelbilder der Bewegungen, einmal aus den Bildleisten geschnitten und dann behalten (nur im Haupt-Thread benutzt)
+enum BFFrames {
+    private static var cache: [String: [CGImage]] = [:]
+
+    static func frames(_ a: BFAnim) -> [CGImage] {
+        if let f = cache[a.name] { return f }
+        var out: [CGImage] = []
+        if let path = Bundle.main.path(forResource: "bf_" + a.name, ofType: "webp"),
+           let sheet = UIImage(contentsOfFile: path)?.cgImage {
+            let rows = (a.n + a.cols - 1) / a.cols
+            let fw = sheet.width / a.cols, fh = sheet.height / rows
+            for i in 0..<a.n {
+                let r = CGRect(x: (i % a.cols) * fw, y: (i / a.cols) * fh, width: fw, height: fh)
+                if let f = sheet.cropping(to: r) { out.append(f) }
+            }
+        }
+        cache[a.name] = out
+        return out
+    }
+}
+
+/// Was gerade gezeigt wird: Standbild oder Bild einer Bewegung, plus kleine Verschiebung
 struct BFPose {
     var image: BFImage = .winken
+    var anim: BFAnim? = nil
+    var frame = 0
     var lift = 0.0
     var rot = 0.0
     var sx = 1.0
     var sy = 1.0
+
+    /// Welche Ebene sichtbar ist (zum Überblenden beim Wechsel)
+    var layerID: String { anim.map { "a:" + $0.name } ?? image.rawValue }
+    var isPushup: Bool { anim?.name == "pushup" }
+    var isSitting: Bool { anim?.name == "yawn" || (anim == nil && image == .muede) }
 
     mutating func approach(_ target: BFPose, k: Double) {
         lift += (target.lift - lift) * k
@@ -34,6 +82,8 @@ struct BFPose {
         sx += (target.sx - sx) * k
         sy += (target.sy - sy) * k
         image = target.image
+        anim = target.anim
+        frame = target.frame
     }
 }
 
@@ -42,45 +92,25 @@ struct BFPose {
 enum BFAction: CaseIterable {
     case wave, yawn, squat, pushup, flex, cheer, victory
 
-    var duration: Double {
+    var anim: BFAnim {
         switch self {
-        case .wave: return 2.4
-        case .yawn: return 3.4
-        case .squat: return 4.2
-        case .pushup: return 4.8
-        case .flex: return 2.6
-        case .cheer: return 1.4
-        case .victory: return 2.8
+        case .wave: return .wave
+        case .yawn: return .yawn
+        case .squat: return .squat
+        case .pushup: return .pushup
+        case .flex: return .flex
+        case .cheer, .victory: return .cheer
         }
     }
 
-    private static func wave(_ p: Double, _ n: Double) -> Double { sin(p * n * .pi * 2) }
-    /// true in der unteren Hälfte jeder der n Wiederholungen
-    private static func down(_ p: Double, _ n: Double) -> Bool {
-        let q = (p * n).truncatingRemainder(dividingBy: 1)
-        return q > 0.28 && q < 0.72
-    }
+    var duration: Double { anim.duration }
 
-    /// Pose zum Fortschritt p (0 … 1)
-    func pose(_ p: Double, isMax: Bool) -> BFPose {
+    /// Pose nach `elapsed` Sekunden
+    func pose(elapsed: Double, base: BFImage) -> BFPose {
         var P = BFPose()
-        switch self {
-        case .wave:
-            P.image = .winken; P.rot = Self.wave(p, 2) * 2.5; P.lift = abs(Self.wave(p, 2)) * 2
-        case .yawn:
-            P.image = .muede; P.rot = -sin(p * .pi) * 4; P.sy = 1 + sin(p * .pi) * 0.02
-        case .squat:
-            P.image = Self.down(p, 3) ? .knieUnten : .knieOben
-        case .pushup:
-            P.image = Self.down(p, 4) ? .liegeUnten : .liegeOben
-        case .flex:
-            let pump = (1 - cos(p * 3 * .pi * 2)) / 2
-            P.image = isMax ? .flexMax : .flex; P.sx = 1 + pump * 0.03; P.sy = 1 + pump * 0.015; P.lift = pump * 1.5
-        case .cheer:
-            P.image = .jubel; P.lift = sin(p * .pi) * 16
-        case .victory:
-            P.image = .jubel; P.lift = abs(sin(p * 2 * .pi)) * 18; P.rot = Self.wave(p, 1) * 3
-        }
+        P.image = base
+        P.anim = anim
+        P.frame = min(anim.n - 1, max(0, Int(elapsed * anim.fps)))
         return P
     }
 }

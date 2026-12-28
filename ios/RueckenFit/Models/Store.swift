@@ -131,8 +131,8 @@ final class Store {
     func dayCredit(_ key: String) -> Double {
         guard let e = entries[key] else { return 0 }
         if e.done.contains("pilates") { return 1 }
-        let extras = Catalog.exercises.filter { $0.isOptional && e.done.contains($0.id) }.count
-        let share = Double(e.requiredDone(for: key)) / Double(Catalog.goodMin)
+        let extras = Catalog.exercises.filter { Catalog.isExtra($0, on: key) && e.done.contains($0.id) }.count
+        let share = Double(e.requiredDone(for: key)) / Double(Catalog.fullDayMin(key))
         return min(1, share + Store.extraBonus * Double(extras))
     }
 

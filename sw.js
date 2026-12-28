@@ -1,4 +1,4 @@
-const CACHE = "rueckenfit-v31";
+const CACHE = "rueckenfit-v32";
 const ASSETS = [
   ".",
   "index.html",
@@ -11,11 +11,12 @@ const ASSETS = [
   "figur/winken.webp",
   "figur/flex.webp",
   "figur/flex_max.webp",
-  "figur/jubel.webp",
-  "figur/knie_oben.webp",
-  "figur/knie_unten.webp",
-  "figur/liege_oben.webp",
-  "figur/liege_unten.webp",
+  "figur/bf_wave.webp",
+  "figur/bf_yawn.webp",
+  "figur/bf_squat.webp",
+  "figur/bf_pushup.webp",
+  "figur/bf_flex.webp",
+  "figur/bf_cheer.webp",
 ];
 
 self.addEventListener("install", (e) => {

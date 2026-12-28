@@ -34,7 +34,8 @@ struct DayEntry: Codable, Equatable {
 
     /// Erledigte Pflicht-Übungen (ohne Extras) – stillgelegte zählen mit, damit alte Tage gleich bleiben
     func requiredDone(for key: String) -> Int {
-        min(Catalog.requiredTotal(key), Catalog.countingIDs.filter { done.contains($0) }.count)
+        let old = key < Catalog.sollSwitch
+        return min(Catalog.requiredTotal(key), Catalog.countingIDs.filter { done.contains($0) && !(old && Catalog.wasExtraIDs.contains($0)) }.count)
     }
 
     func isComplete(for key: String) -> Bool { requiredDone(for: key) == Catalog.requiredTotal(key) }

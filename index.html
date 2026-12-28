@@ -302,8 +302,11 @@
     position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0;
     transition: opacity 0.09s ease-out; user-select: none; -webkit-user-select: none;
   }
-  .bf-fig img.on { opacity: 1; }
-  .bf-stage.still .bf-fig img { transition: none; }
+  .bf-fig .bf-anim {
+    position: absolute; opacity: 0; background-repeat: no-repeat; transition: opacity 0.09s ease-out;
+  }
+  .bf-fig img.on, .bf-fig .bf-anim.on { opacity: 1; }
+  .bf-stage.still .bf-fig img, .bf-stage.still .bf-fig .bf-anim { transition: none; }
   .bf-floor { stroke: var(--line); stroke-width: 2; stroke-linecap: round; }
   .bf-shadow { fill: #15261f; opacity: 0.13; }
   .bf-bubble {
@@ -940,11 +943,12 @@
    Kräftigen, Workouts. Hintergrund: Gleitwirbel L5/S1 – keine Rückstreckung, keine Bauchlage.
    level: "kern" = tägliches Kern-Programm (= Tages-Soll), "optional" = wenn Zeit ist,
    "studio" = nur mit Gerät im Fitnessstudio. optional: true = Extra (Bonus, zählt nicht zum Soll).
+   wasExtra: true = war vor SOLL_WECHSEL ein Extra – an alten Tagen zählt es weiter als Bonus.
    section überschreibt die Gruppe in der Liste. */
 const EXERCISES = [
   // Aufwärmen
-  { id: "gehen",            name: "Nordic Walking / Wandern / strammes Gehen", workout: true, optional: true, section: "aufwaermen", hint: "Laufband oder draußen, am besten bergauf (9 bis 12 % Steigung)." },
-  { id: "cycling",          name: "Indoor Cycling (Peloton)", workout: true, optional: true, section: "aufwaermen", hint: "extra – zählt nicht zum Tages-Soll" },
+  { id: "gehen",            level: "kern", wasExtra: true, name: "Zügiges Gehen / Wandern (30 Min.)", workout: true, section: "aufwaermen", hint: "am besten bergauf auf dem Laufband (9 bis 12 % Steigung, nicht am Geländer festhalten) oder wandern. Bergab kleine Schritte." },
+  { id: "cycling",          wasExtra: true, name: "Indoor Cycling (Peloton)", workout: true, section: "aufwaermen", hint: "zählt statt Gehen zum Tages-Soll" },
   // Mobilisieren
   { id: "transversus",      level: "kern", name: "Transversus aktivieren", hint: "tiefe Bauchmuskulatur: Bauchnabel sanft nach innen ziehen, ohne die Luft anzuhalten – gern zusammen mit der Bauchatmung" },
   { id: "becken_kippen",    level: "kern", name: "Becken kippen im Stehen", hint: "10-mal ins Hohlkreuz kippen und wieder aufrichten, um die aufgerichtete Position zu finden" },
@@ -990,6 +994,10 @@ const SOLL_ALT = 18;               // so viele Pflicht-Übungen hatte die Liste 
 const REQUIRED = EXERCISES.filter(ex => !ex.optional);
 /* Zählt mit: aktuelle Pflicht-Übungen plus die stillgelegten (für alte Tage) */
 const COUNTING_IDS = REQUIRED.map(ex => ex.id).concat(Object.keys(RETIRED));
+/* Übungen, die vor SOLL_WECHSEL Extras waren (Gehen, Peloton) */
+const WAS_EXTRA_IDS = EXERCISES.filter(ex => ex.wasExtra).map(ex => ex.id);
+/* Gibt diese Übung an diesem Tag Bonus statt fürs Soll zu zählen? */
+function isExtraOn(ex, key) { return !!ex.optional || (!!ex.wasExtra && key < SOLL_WECHSEL); }
 /* Gruppe für die Zwischenüberschriften der Liste */
 function exerciseGroup(ex) { return ex.section || (ex.workout ? "workout" : ICONS[ex.id].cat); }
 const GROUP_LABELS = { aufwaermen: "Aufwärmen", mobil: "Mobilisieren", dehnen: "Dehnen", kraft: "Kräftigen", workout: "Workouts" };
@@ -1334,14 +1342,17 @@ standInput.addEventListener("change", () => {
 
 function requiredDone(e, key) {
   if (!e || !Array.isArray(e.done)) return 0;
-  return Math.min(requiredTotal(key), COUNTING_IDS.filter(id => e.done.includes(id)).length);
+  const old = key < SOLL_WECHSEL;
+  return Math.min(requiredTotal(key), COUNTING_IDS.filter(id => e.done.includes(id) && !(old && WAS_EXTRA_IDS.includes(id))).length);
 }
 
 /* ---------- Booster ---------- */
-const GOOD_MIN = Math.min(10, REQUIRED.length); // ab 10 Übungen zählt der Tag voll – fest, egal wie lang die Liste wird
+const GOOD_MIN = 10;         // vor SOLL_WECHSEL zählte der Tag ab 10 Übungen voll
+/* Ab so vielen Übungen zählt ein Tag voll: alte Tage 10, neue Tage das ganze Kern-Programm */
+function goodMin(key) { return key < SOLL_WECHSEL ? GOOD_MIN : KERN_IDS.length; }
 const POWER_MAX = 10;
 const BOOST_DAYS = 14;      // so viele Tage fließen in den Booster ein
-const EXTRA_BONUS = 0.3;    // jedes Extra (Gehen, Peloton, Lower Body Stretch, Yoga) gibt 30 % Bonus
+const EXTRA_BONUS = 0.3;    // jedes Extra (Lower Body Stretch, Yoga) gibt 30 % Bonus
 
 /* Was ein Tag zählt (0 … 1): anteilig nach Übungen, Pilates zählt voll,
    Extras geben einen Bonus. 8 von 10 Übungen = 80 %. */
@@ -1349,8 +1360,8 @@ function dayCredit(key) {
   const e = data[key];
   if (!e || !Array.isArray(e.done)) return 0;
   if (e.done.includes("pilates")) return 1;
-  const extras = EXERCISES.filter(ex => ex.optional && e.done.includes(ex.id)).length;
-  return Math.min(1, requiredDone(e, key) / GOOD_MIN + EXTRA_BONUS * extras);
+  const extras = EXERCISES.filter(ex => isExtraOn(ex, key) && e.done.includes(ex.id)).length;
+  return Math.min(1, requiredDone(e, key) / goodMin(key) + EXTRA_BONUS * extras);
 }
 function isGoodDay(key) { return dayCredit(key) >= 1; }
 
@@ -1400,7 +1411,17 @@ function boosterStage(power) {
    Bühnen-Koordinaten wie das SVG: 320 breit, y von -30 bis 170, Boden bei y = 161,5.
    Alle Bilder haben dieselbe Bodenlinie; die Figur steht bei x = 160 + BF_X. */
 const BF_X = 40, BF_GROUND = 161.5, BF_FIG_H = 166;
-const BF_IMAGES = ["muede", "winken", "flex", "flex_max", "jubel", "knie_oben", "knie_unten", "liege_oben", "liege_unten"];
+const BF_IMAGES = ["muede", "winken", "flex", "flex_max"];   // Standbilder für die Ruhepose
+/* Bewegungen als Bildfolgen aus kurzen Videos (figur/bf_*.webp, 12 Bilder pro Sekunde).
+   x/y/w/h: Ausschnitt im 512 × 478-Raster der Standbilder (y < 0 = über dem Kopf), fw/fh: Größe eines Bilds */
+const BF_ANIMS = /*ANIMS*/{
+  wave: {n: 48, fps: 12, cols: 8, x: 105, y: 3, w: 254, h: 471},
+  yawn: {n: 48, fps: 12, cols: 8, x: 3, y: -9, w: 509, h: 483},
+  squat: {n: 48, fps: 12, cols: 8, x: 175, y: 6, w: 290, h: 468},
+  pushup: {n: 48, fps: 12, cols: 8, x: 0, y: 162, w: 488, h: 312},
+  flex: {n: 48, fps: 12, cols: 8, x: 134, y: 2, w: 251, h: 472},
+  cheer: {n: 48, fps: 12, cols: 8, x: 132, y: -62, w: 268, h: 539},
+};
 const BF_UNLOCKS = [
   { at: 2, key: "wave", name: "Aufstehen & Winken 👋", to: "bis ich aufstehe und Dir winke" },
   { at: 3, key: "squat", name: "Kniebeugen", to: "bis zu meinen Kniebeugen" },
@@ -1411,30 +1432,19 @@ const BF_UNLOCKS = [
 ];
 const bfN = v => Math.round(v * 10) / 10;
 const bfSin = (p, n) => Math.sin(p * n * Math.PI * 2);
-/* Wiederholungen: Anteil p einer Bewegung mit n Wiederholungen → true in der unteren Hälfte */
-const bfDown = (p, n) => { const q = (p * n) % 1; return q > 0.28 && q < 0.72; };
 
 /* Grundpose nach Booster-Stand */
 function bfBaseImage(s) {
   return s.max ? "flex_max" : s.power >= 8 ? "flex" : s.power >= 2 ? "winken" : "muede";
 }
 
-/* ---- Bewegungsabläufe: Fortschritt p (0…1) → Bild und Verschiebung ---- */
-const BF_ACTIONS = {
-  wave:    { dur: 2.4, fn: p => ({ img: "winken", rot: bfSin(p, 2) * 2.5, lift: Math.abs(bfSin(p, 2)) * 2 }) },
-  yawn:    { dur: 3.4, fn: p => ({ img: "muede", rot: -Math.sin(p * Math.PI) * 4, sy: 1 + Math.sin(p * Math.PI) * 0.02 }) },
-  squat:   { dur: 4.2, fn: p => ({ img: bfDown(p, 3) ? "knie_unten" : "knie_oben" }) },
-  pushup:  { dur: 4.8, fn: p => ({ img: bfDown(p, 4) ? "liege_unten" : "liege_oben" }) },
-  flex:    { dur: 2.6, fn: p => { const pump = (1 - Math.cos(p * 3 * Math.PI * 2)) / 2;
-             return { img: bfStage.state.max ? "flex_max" : "flex", sx: 1 + pump * 0.03, sy: 1 + pump * 0.015, lift: pump * 1.5 }; } },
-  cheer:   { dur: 1.4, fn: p => ({ img: "jubel", lift: Math.sin(p * Math.PI) * 16 }) },
-  victory: { dur: 2.8, fn: p => ({ img: "jubel", lift: Math.abs(Math.sin(p * 2 * Math.PI)) * 18, rot: bfSin(p, 1) * 3 }) },
-};
+/* ---- Bewegungen: Name → Bildfolge (victory = Jubel bei Belohnungen) ---- */
+const BF_ACTIONS = { wave: "wave", yawn: "yawn", squat: "squat", pushup: "pushup", flex: "flex", cheer: "cheer", victory: "cheer" };
 
 /* ===== Regie: Bewegungen auswählen, laufen lassen, sprechen, reagieren ===== */
 const bfStage = {
   el: null, figEl: null, imgs: {}, fx: null, bubble: null, state: null, reduce: false, visible: false,
-  raf: 0, lastFrame: 0, pose: { img: "winken", lift: 0, rot: 0, sx: 1, sy: 1 }, shown: "", action: null, actStart: 0, actDur: 0,
+  raf: 0, lastFrame: 0, pose: { img: "winken", anim: null, frame: 0, lift: 0, rot: 0, sx: 1, sy: 1 }, shown: "", shownFrame: -1, action: null, actStart: 0, actDur: 0,
   nextAt: 0, lastName: "", bubbleTimer: 0, nextChatAt: 0, lastGreet: -1e9,
 };
 const bfPick = arr => arr[Math.floor(Math.random() * arr.length)];
@@ -1449,12 +1459,17 @@ function bfInit() {
   el.innerHTML = '<svg viewBox="0 -30 320 200" aria-hidden="true"><defs>' +
     '<radialGradient id="bfRay" r="0.5"><stop offset="0" stop-color="#f5b82e" stop-opacity="0.55"/><stop offset="1" stop-color="#f5b82e" stop-opacity="0"/></radialGradient>' +
     '</defs><line class="bf-floor" x1="14" x2="306" y1="161.5" y2="161.5"/><g class="bf-fx"></g></svg>' +
-    '<div class="bf-fig">' + BF_IMAGES.map(n => '<img alt="" draggable="false" data-n="' + n + '" src="figur/' + n + '.webp">').join("") + '</div>' +
+    '<div class="bf-fig">' + BF_IMAGES.map(n => '<img alt="" draggable="false" data-n="' + n + '" src="figur/' + n + '.webp">').join("") +
+    Object.entries(BF_ANIMS).map(([n, A]) => '<div class="bf-anim" data-n="a:' + n + '" style="left:' + bfN(A.x / 5.12) + "%;top:" + bfN(A.y / 4.78) +
+      "%;width:" + bfN(A.w / 5.12) + "%;height:" + bfN(A.h / 4.78) + "%;background-image:url(figur/bf_" + n + ".webp);background-size:" +
+      A.cols * 100 + "% " + Math.ceil(A.n / A.cols) * 100 + '%"></div>').join("") + '</div>' +
     '<svg class="bf-top" viewBox="0 -30 320 200" aria-hidden="true"><g class="bf-fx2"></g></svg>' +
     '<div class="bf-bubble" hidden></div>';
   if (bfStage.reduce) el.classList.add("still");
   bfStage.figEl = el.querySelector(".bf-fig");
-  el.querySelectorAll(".bf-fig img").forEach(img => { bfStage.imgs[img.dataset.n] = img; });
+  el.querySelectorAll(".bf-fig img, .bf-fig .bf-anim").forEach(img => { bfStage.imgs[img.dataset.n] = img; });
+  // Bildfolgen vorladen, damit die erste Bewegung nicht leer startet
+  if (!bfStage.reduce) Object.keys(BF_ANIMS).forEach(n => { new Image().src = "figur/bf_" + n + ".webp"; });
   bfStage.fx = el.querySelector(".bf-fx");
   bfStage.fx2 = el.querySelector(".bf-fx2");
   bfStage.bubble = el.querySelector(".bf-bubble");
@@ -1521,11 +1536,11 @@ function bfPlaceBubble() {
 }
 
 function bfPlay(name) {
-  const A = BF_ACTIONS[name];
+  const A = BF_ANIMS[BF_ACTIONS[name]];
   if (!A) return;
   bfStage.action = name;
   bfStage.actStart = bfNow();
-  bfStage.actDur = A.dur;
+  bfStage.actDur = A.n / A.fps;
   bfStage.lastName = name;
   bfKick();
 }
@@ -1546,8 +1561,8 @@ function bfIdlePose(t) {
   const s = bfStage.state;
   const breath = (1 - Math.cos(t * Math.PI * 2 / 3.2)) / 2;
   const img = bfBaseImage(s);
-  if (img === "muede") return { img, lift: 0, rot: Math.sin(t * Math.PI * 2 / 5) * 1.5, sx: 1, sy: 1 + breath * 0.012 };
-  return { img, lift: 0, rot: 0, sx: 1 - breath * 0.004, sy: 1 + breath * 0.014 };
+  if (img === "muede") return { img, anim: null, lift: 0, rot: Math.sin(t * Math.PI * 2 / 5) * 1.5, sx: 1, sy: 1 + breath * 0.012 };
+  return { img, anim: null, lift: 0, rot: 0, sx: 1 - breath * 0.004, sy: 1 + breath * 0.014 };
 }
 
 function bfKick() {
@@ -1573,13 +1588,17 @@ function bfFrame(ms) {
     bfStage.nextChatAt = t + 16 + Math.random() * 10;
   }
 
-  const target = Object.assign({ lift: 0, rot: 0, sx: 1, sy: 1 }, bfStage.action
-    ? BF_ACTIONS[bfStage.action].fn(Math.min(1, (t - bfStage.actStart) / bfStage.actDur))
-    : bfIdlePose(t));
+  let target;
+  if (bfStage.action) {
+    const name = BF_ACTIONS[bfStage.action], A = BF_ANIMS[name];
+    target = { img: null, anim: name, frame: Math.min(A.n - 1, Math.floor((t - bfStage.actStart) * A.fps)), lift: 0, rot: 0, sx: 1, sy: 1 };
+  } else {
+    target = bfIdlePose(t);
+  }
   const k = 1 - Math.exp(-dt * 18);
   const P = bfStage.pose;
   for (const key of ["lift", "rot", "sx", "sy"]) P[key] += (target[key] - P[key]) * k;
-  P.img = target.img;
+  P.img = target.img; P.anim = target.anim; P.frame = target.frame || 0;
   bfRender(t);
   bfStage.raf = requestAnimationFrame(bfFrame);
 }
@@ -1587,12 +1606,20 @@ function bfFrame(ms) {
 function bfRender(t) {
   const s = bfStage.state;
   if (!s || !bfStage.figEl) return;
-  if (bfStage.reduce) bfStage.pose = { img: bfBaseImage(s), lift: 0, rot: 0, sx: 1, sy: 1 };
+  if (bfStage.reduce) bfStage.pose = { img: bfBaseImage(s), anim: null, frame: 0, lift: 0, rot: 0, sx: 1, sy: 1 };
   const P = bfStage.pose;
-  if (P.img !== bfStage.shown) {
+  const key = P.anim ? "a:" + P.anim : P.img;
+  if (key !== bfStage.shown) {
     if (bfStage.imgs[bfStage.shown]) bfStage.imgs[bfStage.shown].classList.remove("on");
-    bfStage.imgs[P.img].classList.add("on");
-    bfStage.shown = P.img;
+    bfStage.imgs[key].classList.add("on");
+    bfStage.shown = key;
+    bfStage.shownFrame = -1;
+  }
+  if (P.anim && P.frame !== bfStage.shownFrame) {
+    const A = BF_ANIMS[P.anim], rows = Math.ceil(A.n / A.cols);
+    const col = P.frame % A.cols, row = Math.floor(P.frame / A.cols);
+    bfStage.imgs[key].style.backgroundPosition = bfN(col / (A.cols - 1) * 100) + "% " + bfN(rows > 1 ? row / (rows - 1) * 100 : 0) + "%";
+    bfStage.shownFrame = P.frame;
   }
   // 1,26 %: Die Bodenlinie liegt im Bild knapp über der Unterkante
   bfStage.figEl.style.transform = "translate(-50%, " + bfN(1.26 - P.lift / BF_FIG_H * 100) + "%) rotate(" + bfN(P.rot) + "deg) scale(" +
@@ -1608,7 +1635,7 @@ function bfRender(t) {
     }
     fx += '<g transform="translate(' + bfN(X) + ' 88) rotate(' + bfN((t * 26) % 360) + ')"><path d="' + rays + '" fill="url(#bfRay)"/></g>';
   }
-  const wide = P.img.startsWith("liege") ? 1.9 : P.img === "muede" ? 1.4 : 1;
+  const wide = P.anim === "pushup" ? 1.9 : (P.img === "muede" || P.anim === "yawn") ? 1.4 : 1;
   const sw = 1 - Math.min(0.5, P.lift / 40);
   fx += '<ellipse class="bf-shadow" cx="' + bfN(X) + '" cy="161" rx="' + bfN(34 * wide * sw) + '" ry="' + bfN(5 * sw) + '"/>';
   if (P.img === "muede" && !bfStage.reduce) {
@@ -1618,7 +1645,7 @@ function bfRender(t) {
         '" font-weight="800" fill="#2f62c0" opacity="' + bfN(1 - p) + '">Z</text>';
     }
   }
-  if (s.stage >= 3 && !P.img.startsWith("liege")) {
+  if (s.stage >= 3 && P.anim !== "pushup") {
     [[-62, -128, 7], [62, -146, 6], [60, -60, 5], [-62, -50, 5]].forEach(([dx, dy, r], i) => {
       const w = (1 - Math.cos((t + i * 0.45) * Math.PI * 2 / 1.8)) / 2, sc = 0.4 + 0.7 * w;
       const x = X + dx, y = BF_GROUND + dy, rr = r * sc;
@@ -1657,8 +1684,8 @@ function bfSetState(s) {
 
 document.getElementById("boosterHint").textContent =
   "Der Booster zeigt, wie regelmäßig Du in den letzten zwei Wochen trainiert hast – die letzten Tage zählen am meisten. " +
-  GOOD_MIN + " Übungen (z. B. alle Kern-Übungen) oder Pilates = voller Tag, weniger zählt anteilig, " +
-  "Laufband/Gehen, Peloton, Lower Body Stretch und Yoga geben einen Bonus. Je mehr Punkte, desto mehr traut sich Dein Männchen zu – Pausen machen es wieder müde.";
+  KERN_IDS.length + " Übungen (z. B. alle Kern-Übungen) oder Pilates = voller Tag, weniger zählt anteilig, " +
+  "Lower Body Stretch und Yoga geben einen Bonus. Je mehr Punkte, desto mehr traut sich Dein Männchen zu – Pausen machen es wieder müde.";
 
 function renderBooster() {
   const { power, streak, todayGain, yesterdayChange } = computeBooster();
@@ -1674,7 +1701,7 @@ function renderBooster() {
     items: new Set(BF_UNLOCKS.filter(u => power >= u.at).map(u => u.key)),
     todayTicks: todayEntry && Array.isArray(todayEntry.done) ? todayEntry.done.length : 0,
     todayFull: credit >= 1,
-    missing: Math.max(1, Math.ceil((1 - credit) * GOOD_MIN - 0.001)),
+    missing: Math.max(1, Math.ceil((1 - credit) * goodMin(todayKey()) - 0.001)),
   });
   const next = BF_UNLOCKS.find(u => power < u.at);
   document.getElementById("boosterUnlock").innerHTML = next

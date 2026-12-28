@@ -9,10 +9,11 @@ installieren kannst. Kein App Store, kein Account, keine Kosten.
 - **Tägliche Übungsliste zum Abhaken**, in der Reihenfolge des Trainings:
   Aufwärmen, Mobilisieren, Dehnen, Kräftigen, Workouts. Ausgelegt für einen
   Gleitwirbel L5/S1: keine Übungen mit Rückstreckung oder in Bauchlage.
-  Markiert als **★ Kern** (täglich, = Tages-Soll von 10), **optional**
+  Markiert als **★ Kern** (täglich, = Tages-Soll von 11), **optional**
   (wenn Zeit ist) und **🏋️ Studio** (nur mit Gerät). Für das Soll zählt
   jede Übung der Liste, im Studio also z. B. Beinpresse statt Kniebeugen.
-  - Aufwärmen (Extra): Laufband / Nordic Walking / Wandern, Indoor Cycling (Peloton)
+  - Aufwärmen: Zügiges Gehen / Wandern 30 Min. ★ (am besten bergauf auf dem
+    Laufband), Indoor Cycling (Peloton, zählt statt Gehen)
   - Mobilisieren: Transversus ★, Becken kippen im Stehen ★, Bauchatmung
   - Dehnen: Lower Body Stretch (Peloton, Extra), Hüftbeuger ★, Oberschenkel
     hinten ★, Gesäß-Dehnung, Wade dehnen, Stretching in die Seite
@@ -28,18 +29,20 @@ installieren kannst. Kein App Store, kein Account, keine Kosten.
 - **Stehzeit:** Pro Tag optional „Stehen am Stück (Minuten, ohne
   Nachwehen)“. Im Verlauf ein eigenes Diagramm (Monat / 12 Monate) mit
   Durchschnitt und Wochenziel (Ø der letzten 7 Tage + 10 %)
-- **Booster-Bühne:** Ein animiertes Comic-Männchen lebt auf einer kleinen
-  Bühne: Es läuft herum, macht Kniebeugen, Hampelmänner, Curls, tanzt,
-  trinkt, gähnt oder schläft – je nach Form. Es redet in Sprechblasen,
-  begrüßt Dich, jubelt bei jeder abgehakten Übung und feiert volle Tage.
-  Antippen bringt es zum Posen. Ab bestimmten Booster-Werten schaltet es
-  Ausrüstung frei (Schweißbänder 3, Hantel 5, Sonnenbrille 7, Umhang 8,
-  Medaille 9, Krone 10), damit es auch zwischen 7 und 9 sichtbar
-  weiterwächst. Der Booster (0–10) ist ein gewichteter Schnitt der
-  letzten 14 Tage: 10 Übungen oder Pilates = voller Tag, weniger zählt
-  anteilig, Gehen, Peloton, Lower Body Stretch und Yoga geben einen Bonus. Pausen lassen den
-  Muskel wieder schrumpfen. Bei „Bewegung reduzieren“ steht das
-  Männchen still
+- **Booster-Bühne:** Ein gezeichnetes Männchen lebt auf einer kleinen
+  Bühne. Seine Bewegungen sind kurze, flüssige Bildfolgen (12 Bilder pro
+  Sekunde, aus KI-Videos aufbereitet, `figur/bf_*.webp`): Winken,
+  Kniebeugen, Liegestütze, Bizeps-Pose, Jubel-Sprünge und Gähnen. Es redet
+  in Sprechblasen, begrüßt Dich, jubelt bei jeder abgehakten Übung und
+  feiert volle Tage. Antippen bringt es in Bewegung. Neue Bewegungen
+  schaltet es ab bestimmten Booster-Werten frei (Winken 2, Kniebeugen 3,
+  Liegestütze 5, Bizeps 7, Jubel 9, goldener Glanz 10). Der Booster (0–10)
+  ist ein gewichteter Schnitt der letzten 14 Tage: alle 11 Kern-Übungen
+  (oder 11 beliebige der Liste) oder Pilates = voller Tag, weniger zählt
+  anteilig, Lower Body Stretch und Yoga geben einen Bonus. Tage vor dem
+  28.12.2026 zählen wie damals (10 Übungen, Gehen und Peloton als Bonus).
+  Pausen machen das Männchen wieder müde. Bei „Bewegung reduzieren“ steht
+  es still
 - **Muskel-Karte:** In der Übersicht zeigt ein Körper (vorne und hinten),
   welche 15 Muskelgruppen Du gerade aufbaust (grün, mind. 2× pro Woche in
   den letzten 14 Tagen), welche brach liegen (gelb, zuletzt zu selten) und
