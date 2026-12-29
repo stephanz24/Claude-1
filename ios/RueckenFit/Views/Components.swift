@@ -172,7 +172,7 @@ struct ExerciseRow: View {
     }
 }
 
-/// Die komplette Übungsliste für einen Tag: Mobilisieren, Dehnen, Kräftigen, Workouts.
+/// Die komplette Übungsliste für einen Tag: Aufwärmen, Mobilisieren, Kräftigen, Dehnen, Workouts.
 /// Stillgelegte Übungen erscheinen nur, wenn sie an diesem Tag abgehakt sind – zum Korrigieren.
 struct ExerciseList: View {
     let key: String

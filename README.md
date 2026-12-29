@@ -7,20 +7,23 @@ installieren kannst. Kein App Store, kein Account, keine Kosten.
 ## Funktionen
 
 - **Tägliche Übungsliste zum Abhaken**, in der Reihenfolge des Trainings:
-  Aufwärmen, Mobilisieren, Dehnen, Kräftigen, Workouts. Ausgelegt für einen
+  Aufwärmen, Mobilisieren, Kräftigen, Dehnen, Workouts. Ausgelegt für einen
   Gleitwirbel L5/S1: keine Übungen mit Rückstreckung oder in Bauchlage.
   Markiert als **★ Kern** (täglich, = Tages-Soll von 11), **optional**
   (wenn Zeit ist) und **🏋️ Studio** (nur mit Gerät). Für das Soll zählt
   jede Übung der Liste, im Studio also z. B. Beinpresse statt Kniebeugen.
+  Die Hinweise nennen die Menge (Halte-Übungen 5-3-1 × 8 bis 10 Sekunden,
+  dynamische 3 Sätze) – lieber kurz und sauber als bis zur Erschöpfung.
   - Aufwärmen: Zügiges Gehen / Wandern 30 Min. ★ (am besten bergauf auf dem
     Laufband), Indoor Cycling (Peloton, zählt statt Gehen)
-  - Mobilisieren: Transversus ★, Becken kippen im Stehen ★, Bauchatmung
-  - Dehnen: Lower Body Stretch (Peloton, Extra), Hüftbeuger ★, Oberschenkel
-    hinten ★, Gesäß-Dehnung, Wade dehnen, Stretching in die Seite
+  - Mobilisieren: Transversus ★, Becken kippen im Stehen ★, Bauchatmung,
+    Hüftbeuger-Streckung ★ (kurz, damit sich das Becken aufrichten lässt)
   - Kräftigen: Curl-up ★, Seitplanke ★, Vierfüßler diagonal ★, Fersen-Tippen ★,
     Schulterbrücke ★, Kniebeugen ★, Großer Käfer, Planke, Liegestütze,
     Beindrehen in Seitenlage; im Studio Beinpresse, Adduktoren- und
     Abduktoren-Maschine
+  - Dehnen (zum Schluss): Lower Body Stretch (Peloton, Extra), Oberschenkel
+    hinten ★, Gesäß-Dehnung, Wade dehnen, Stretching in die Seite
   - Workouts: Pilates (zählt als voller Tag), Yoga (Extra)
 - **Frühere Übungen:** Sit-ups, Beinheben in Bauchlage und Superman sind
   seit dem 28. Dezember 2026 stillgelegt. Sie bleiben in Verlauf und

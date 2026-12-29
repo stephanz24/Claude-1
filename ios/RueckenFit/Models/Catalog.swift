@@ -49,7 +49,7 @@ struct Factor: Identifiable, Hashable {
 /// Übungen, Notizen und Texte – dieselben Kennungen wie in der Web-App,
 /// damit exportierte Daten 1:1 übernommen werden können.
 enum Catalog {
-    static let motto = ["Erst mobilisieren", "Dann Gegenrichtung aufdehnen", "Und dann kräftigen"]
+    static let motto = ["Erst mobilisieren", "Dann Gegenrichtung aufdehnen (Hüftbeuger)", "Dann kräftigen", "Zum Schluss dehnen"]
 
     /// Reihenfolge = Ablauf beim Training: Aufwärmen (Laufband / Peloton), Mobilisieren, Dehnen,
     /// Kräftigen, Workouts. Hintergrund: Gleitwirbel L5/S1 – keine Rückstreckung, keine Bauchlage.
@@ -61,27 +61,27 @@ enum Catalog {
         Exercise(id: "transversus", name: "Transversus aktivieren", hint: "tiefe Bauchmuskulatur: Bauchnabel sanft nach innen ziehen, ohne die Luft anzuhalten – gern zusammen mit der Bauchatmung", level: .kern),
         Exercise(id: "becken_kippen", name: "Becken kippen im Stehen", hint: "10-mal ins Hohlkreuz kippen und wieder aufrichten, um die aufgerichtete Position zu finden", level: .kern),
         Exercise(id: "bauchatmung", name: "Bauchatmung", hint: "ruhig in den Bauch atmen, Rippen weit werden lassen – lässt sich gut mit Transversus zusammen machen", level: .optional),
-        // Dehnen
-        Exercise(id: "stretching", name: "Lower Body Stretch (Peloton)", hint: "extra – deckt Hüftbeuger, Oberschenkel hinten, Gesäß und Wade weitgehend ab", isWorkout: true, isOptional: true, section: .dehnen),
-        Exercise(id: "hueftbeuger", name: "Streckung des Hüftbeugers", hint: "Becken aufrichten, Po anspannen, kein Hohlkreuz. Links und rechts.", level: .kern),
-        Exercise(id: "oberschenkel_hinten", name: "Oberschenkel hinten", hint: "im Liegen Bein hoch, Knie leicht gebeugt. 2 × 30 bis 45 Sekunden pro Seite, sanft.", level: .kern),
-        Exercise(id: "gesaess_dehnung", name: "Gesäß-Dehnung", hint: "Rückenlage, Knöchel aufs andere Knie, heranziehen. 2 × 30 bis 45 Sekunden pro Seite.", level: .optional),
-        Exercise(id: "wade", name: "Wade dehnen", hint: "an der Wand, 2 × 30 bis 45 Sekunden pro Seite", level: .optional),
-        Exercise(id: "stretching_seite", name: "Stretching in die Seite", hint: "links + rechts, Innenseiten der Oberschenkel dehnen – gern mehrfach am Tag", level: .optional),
+        Exercise(id: "hueftbeuger", name: "Streckung des Hüftbeugers", hint: "kurz vor dem Kräftigen, damit sich das Becken aufrichten lässt: 2 × 20 bis 30 Sekunden pro Seite. Becken aufrichten, Po anspannen, kein Hohlkreuz.", level: .kern, section: .mobil),
         // Kräftigen
-        Exercise(id: "curl_up", name: "Curl-up", hint: "Rückenlage, ein Bein angewinkelt, Hände unter die Lendenwirbelsäule, Kopf und Schultern 2 cm anheben, 8 Sekunden, 6-mal", level: .kern),
-        Exercise(id: "seitplanke", name: "Seitplanke", hint: "rechts und links", level: .kern),
-        Exercise(id: "vierfuessler_diagonal", name: "Vierfüßler diagonal", hint: "rechter Arm vor, linkes Bein zurück, nur bis Hüfthöhe, 5 bis 8 Sekunden halten, 6 pro Seite. Rücken und Becken bleiben ruhig.", level: .kern),
-        Exercise(id: "fersen_tippen", name: "Fersen-Tippen", hint: "Rückenlage, Beine 90 Grad, abwechselnd eine Ferse zum Boden senken. Rücken bleibt flach.", level: .kern),
-        Exercise(id: "schulterbruecke", name: "Schulterbrücke", hint: "täglich. Erst Becken aufrichten und Po anspannen, dann nur bis Knie, Hüfte und Schulter eine Linie bilden – nicht höher, kein Hohlkreuz.", level: .kern),
-        Exercise(id: "kniebeugen", name: "Kniebeugen", hint: "Gewicht auf den Fersen, Knie über den Füßen, Rücken gerade", level: .kern),
+        Exercise(id: "curl_up", name: "Curl-up", hint: "Rückenlage, ein Bein angewinkelt, Hände unter die Lendenwirbelsäule, Kopf und Schultern 2 cm anheben. 5-3-1: erst 5, dann 3, dann 1 Wiederholung à 8 bis 10 Sekunden, kurze Pause dazwischen.", level: .kern),
+        Exercise(id: "seitplanke", name: "Seitplanke", hint: "rechts und links: 5-3-1 × 10 Sekunden oder 3 × 20 bis 30 Sekunden pro Seite. Aufhören, solange Hüfte und Becken noch gerade sind – nicht bis zur Erschöpfung.", level: .kern),
+        Exercise(id: "vierfuessler_diagonal", name: "Vierfüßler diagonal", hint: "rechter Arm vor, linkes Bein zurück, nur bis Hüfthöhe. 5-3-1 × 8 bis 10 Sekunden pro Seite. Rücken und Becken bleiben ruhig.", level: .kern),
+        Exercise(id: "fersen_tippen", name: "Fersen-Tippen", hint: "Rückenlage, Beine 90 Grad, abwechselnd eine Ferse langsam zum Boden senken. 3 × 10 pro Seite. Rücken bleibt flach.", level: .kern),
+        Exercise(id: "schulterbruecke", name: "Schulterbrücke", hint: "täglich, 3 × 10 bis 12: hoch, oben 2 bis 3 Sekunden halten, langsam ablegen. Erst Becken aufrichten und Po anspannen, dann nur bis Knie, Hüfte und Schulter eine Linie bilden – nicht höher, kein Hohlkreuz.", level: .kern),
+        Exercise(id: "kniebeugen", name: "Kniebeugen", hint: "3 × 12 bis 15. Gewicht auf den Fersen, Knie über den Füßen, Rücken gerade. Zu leicht? Kurzhantel vor der Brust.", level: .kern),
         Exercise(id: "kaefer", name: "Großer Käfer", hint: "Steigerung zum Fersen-Tippen – nur, wenn der Rücken dabei flach am Boden bleibt", level: .optional),
-        Exercise(id: "planke", name: "Planke", hint: "Auf den Unterarmen, 5 × 10 Sekunden, Po fest. Becken hängt nicht durch. Spürst Du es im unteren Rücken: abbrechen.", level: .optional),
+        Exercise(id: "planke", name: "Planke", hint: "Auf den Unterarmen, 5-3-1 × 10 Sekunden mit voller Spannung: Po und Bauch fest, Ellbogen gedanklich zu den Füßen ziehen. Lieber kürzer und fester als lang. Becken hängt nicht durch. Spürst Du es im unteren Rücken: abbrechen.", level: .optional),
         Exercise(id: "liegestuetze", name: "Liegestütze", hint: "Becken hängt nicht durch.", level: .optional),
         Exercise(id: "beindrehen_seite", name: "Beindrehen in Seitenlage", hint: "Bein hinten nach oben drehen, mit Thera-Band – Becken bleibt ruhig, kein Hohlkreuz", level: .optional),
         Exercise(id: "beinpresse", name: "Beinpresse", hint: "Rücken und Becken fest an der Lehne, Knie nicht ganz durchstrecken – im Studio statt Kniebeugen", level: .studio),
         Exercise(id: "adduktoren", name: "Adduktoren-Maschine", hint: "Beine gegen den Widerstand zusammendrücken – Innenseite der Oberschenkel, langsam zurück", level: .studio),
         Exercise(id: "abduktoren", name: "Abduktoren-Maschine", hint: "Beine gegen den Widerstand auseinanderdrücken – äußere Hüfte und Gesäß, Becken ruhig. Im Studio statt Beindrehen.", level: .studio),
+        // Dehnen (nach dem Kräftigen)
+        Exercise(id: "stretching", name: "Lower Body Stretch (Peloton)", hint: "extra – deckt Hüftbeuger, Oberschenkel hinten, Gesäß und Wade weitgehend ab", isWorkout: true, isOptional: true, section: .dehnen),
+        Exercise(id: "oberschenkel_hinten", name: "Oberschenkel hinten", hint: "im Liegen Bein hoch, Knie leicht gebeugt. 2 × 30 bis 45 Sekunden pro Seite, sanft.", level: .kern),
+        Exercise(id: "gesaess_dehnung", name: "Gesäß-Dehnung", hint: "Rückenlage, Knöchel aufs andere Knie, heranziehen. 2 × 30 bis 45 Sekunden pro Seite.", level: .optional),
+        Exercise(id: "wade", name: "Wade dehnen", hint: "an der Wand, 2 × 30 bis 45 Sekunden pro Seite", level: .optional),
+        Exercise(id: "stretching_seite", name: "Stretching in die Seite", hint: "links + rechts, Innenseiten der Oberschenkel dehnen – gern mehrfach am Tag", level: .optional),
         // Workouts
         Exercise(id: "pilates", name: "Pilates Workout", isWorkout: true),
         Exercise(id: "yoga", name: "Yoga", hint: "extra – zählt nicht zum Tages-Soll", isWorkout: true, isOptional: true),
