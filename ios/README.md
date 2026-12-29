@@ -29,6 +29,28 @@ Store), ein iPhone mit iOS 17 oder neuer, ein Ladekabel und eine Apple-ID.
    VPN & Geräteverwaltung → die eigene Apple-ID antippen → **Vertrauen**.
    Danach startet die App normal vom Home-Bildschirm.
 
+### Widget (Homescreen und Sperrbildschirm)
+
+Die App bringt ein Widget mit: Männchen, „7 von 11“, Booster und Serie
+(klein), dazu die nächsten offenen Übungen (mittel) sowie eine Ring-,
+Zeilen- und Textanzeige für den Sperrbildschirm. App und Widget teilen
+die Daten über eine **App Group** (`group.de.stephanzabel.rueckenfit`).
+
+- In Schritt 4 das Team **auch beim Ziel „RueckenFitWidget“** wählen
+  (links im Projekt, unter „Targets“).
+- Unter **Signing & Capabilities** steht bei beiden Zielen „App Groups“
+  mit `group.de.stephanzabel.rueckenfit`. Ist der Haken dort nicht
+  gesetzt oder rot, einmal anklicken; Xcode legt die Gruppe dann an.
+- Wurde der Bundle Identifier der App geändert (z. B. auf
+  `de.stephanzabel.rueckenfit2`), muss der des Widgets genauso beginnen:
+  `de.stephanzabel.rueckenfit2.widget`. Lehnt Xcode die App Group ab,
+  auch dort hinten etwas anhängen – dann in `Shared/WidgetData.swift`
+  (`appGroup`) und in beiden `.entitlements`-Dateien denselben Namen
+  eintragen.
+- Auf dem iPhone: Homescreen lange drücken → „Bearbeiten“ → „Widget
+  hinzufügen“ → RückenFit. Sperrbildschirm: lange drücken → „Anpassen“.
+  Zeigt das Widget „Öffne RückenFit einmal“, die App einmal öffnen.
+
 **Wichtig bei der kostenlosen Signatur:** Die App läuft **7 Tage**, dann
 verweigert iOS den Start, bis sie über Xcode erneut installiert wird (Schritt
 6 wiederholen – die Daten bleiben erhalten). Mit einem Developer-Konto
@@ -59,6 +81,11 @@ ios/
     Views/TrendChartView.swift Verlaufs-Diagramm (Swift Charts)
     Views/SettingsView.swift   Erinnerung, Import/Export, Löschen
     Reminders.swift            Tägliche Mitteilung (lokal, ohne Server)
+    Figur/bf_*.webp            Bewegungen des Männchens als Bildleisten
+  RueckenFitWidget/            Widget (WidgetKit): Homescreen und Sperrbildschirm
+  Shared/WidgetData.swift      Tagesstand, den die App für das Widget ablegt
+  RueckenFit.entitlements,
+  RueckenFitWidget.entitlements  App Group für den gemeinsamen Speicher
 ```
 
 Das Datenformat der gespeicherten Datei entspricht dem der Web-App, damit

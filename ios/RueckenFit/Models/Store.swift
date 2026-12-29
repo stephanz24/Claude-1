@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import WidgetKit
 
 /// Hält alle Tages-Einträge, speichert sie als JSON im App-Speicher
 /// und rechnet den Booster aus.
@@ -18,9 +19,13 @@ final class Store {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         fileURL = dir.appendingPathComponent("rueckenfit.json")
         load()
+        publishWidget()
     }
 
-    func refreshToday() { todayKey = DayKey.today }
+    func refreshToday() {
+        todayKey = DayKey.today
+        publishWidget()
+    }
 
     // MARK: - Lesen und Ändern
 
@@ -116,6 +121,43 @@ final class Store {
         encoder.outputFormatting = [.sortedKeys]
         guard let data = try? encoder.encode(entries) else { return }
         try? data.write(to: fileURL, options: .atomic)
+        publishWidget()
+    }
+
+    // MARK: - Widget
+
+    /// Tagesstand für das Homescreen-Widget in den gemeinsamen Speicher schreiben
+    private func publishWidget() {
+        let todayDate = DayKey.date(todayKey) ?? Date()
+        let tomorrowDate = DayKey.shift(todayDate, days: 1)
+        let tomorrowKey = DayKey.key(tomorrowDate)
+        let b = booster()
+        let round1: (Double) -> Double = { ($0 * 10).rounded() / 10 }
+        let names = Dictionary(uniqueKeysWithValues: Catalog.exercises.map { ($0.id, $0.name) })
+        let e = entry(todayKey)
+        // Peloton zählt statt Gehen
+        let doneIDs = Set(e.done + (e.done.contains("cycling") ? ["gehen"] : []))
+
+        let today = WidgetDay(
+            key: todayKey,
+            done: e.requiredDone(for: todayKey),
+            total: Catalog.requiredTotal(todayKey),
+            power: b.power,
+            streak: b.streak,
+            open: Catalog.kernIDs.filter { !doneIDs.contains($0) }.prefix(3).compactMap { names[$0] }
+        )
+        // Morgen ohne Training: Booster nach Ablauf von heute, Serie nur, wenn heute voll war
+        let tomorrow = WidgetDay(
+            key: tomorrowKey,
+            done: 0,
+            total: Catalog.requiredTotal(tomorrowKey),
+            power: round1(max(powerEnding(todayDate), powerEnding(tomorrowDate))),
+            streak: isGoodDay(todayKey) ? b.streak : 0,
+            open: Catalog.kernIDs.prefix(3).compactMap { names[$0] }
+        )
+        if WidgetData(today: today, tomorrow: tomorrow).save() {
+            WidgetCenter.shared.reloadAllTimelines()
+        }
     }
 
     // MARK: - Booster
