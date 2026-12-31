@@ -242,7 +242,11 @@ struct LevelChip: View {
 struct LevelLegend: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            HStack(spacing: 6) { LevelChip(level: .kern); Text("täglich, Dein Tages-Soll (ca. 20–25 Min.)") }
+            HStack(spacing: 6) {
+                LevelChip(level: .kern)
+                Text("täglich, Dein Tages-Soll (30 Min. Gehen + ca. 25–30 Min. Übungen)")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             HStack(spacing: 14) {
                 HStack(spacing: 6) { LevelChip(level: .optional); Text("wenn Zeit ist") }
                 HStack(spacing: 6) { LevelChip(level: .studio); Text("nur mit Gerät") }

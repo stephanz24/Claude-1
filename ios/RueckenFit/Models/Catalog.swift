@@ -55,36 +55,42 @@ enum Catalog {
     /// Kräftigen, Workouts. Hintergrund: Gleitwirbel L5/S1 – keine Rückstreckung, keine Bauchlage.
     static let exercises: [Exercise] = [
         // Aufwärmen
-        Exercise(id: "gehen", name: "Zügiges Gehen / Wandern (30 Min.)", hint: "am besten bergauf auf dem Laufband (9 bis 12 % Steigung, nicht am Geländer festhalten) oder wandern. Bergab kleine Schritte.", isWorkout: true, wasExtra: true, level: .kern, section: .aufwaermen),
-        Exercise(id: "cycling", name: "Indoor Cycling (Peloton)", hint: "zählt statt Gehen zum Tages-Soll", isWorkout: true, wasExtra: true, section: .aufwaermen),
+        Exercise(id: "gehen", name: "Zügiges Gehen / Wandern (30 Min.)", hint: "am besten bergauf auf dem Laufband (9 bis 12 % Steigung, nicht am Geländer festhalten) oder wandern. Bergab kleine Schritte. Zieht es am ISG: Steigung senken.", isWorkout: true, wasExtra: true, level: .kern, section: .aufwaermen),
+        Exercise(id: "cycling", name: "Indoor Cycling (Peloton)", hint: "zählt statt Gehen zum Tages-Soll: 20 bis 30 Min. Lenker eher hoch einstellen, Rücken lang.", isWorkout: true, wasExtra: true, section: .aufwaermen),
+        Exercise(id: "rudergeraet", name: "Rudergerät (5 bis 10 Min.)", hint: "kein Muss – nur an guten Tagen, wenn das ISG ruhig ist. Dämpfer 3 bis 5, lockeres Tempo. Reihenfolge: Beine drücken, dann Oberkörper, dann Arme. Rücken lang, vorn nicht rund werden, hinten kaum zurücklehnen. Zieht es danach im Rücken: weglassen und lieber gehen.", isWorkout: true, level: .optional, section: .aufwaermen),
         // Mobilisieren
-        Exercise(id: "transversus", name: "Transversus aktivieren", hint: "tiefe Bauchmuskulatur: Bauchnabel sanft nach innen ziehen, ohne die Luft anzuhalten – gern zusammen mit der Bauchatmung", level: .kern),
-        Exercise(id: "becken_kippen", name: "Becken kippen im Stehen", hint: "10-mal ins Hohlkreuz kippen und wieder aufrichten, um die aufgerichtete Position zu finden", level: .kern),
-        Exercise(id: "bauchatmung", name: "Bauchatmung", hint: "ruhig in den Bauch atmen, Rippen weit werden lassen – lässt sich gut mit Transversus zusammen machen", level: .optional),
+        Exercise(id: "transversus", name: "Transversus aktivieren", hint: "tiefe Bauchmuskulatur: Bauchnabel sanft nach innen ziehen, ohne die Luft anzuhalten. 10 × 10 Sekunden – gern zusammen mit der Bauchatmung", level: .kern),
+        Exercise(id: "becken_kippen", name: "Becken kippen im Stehen", hint: "10-mal sanft vor und zurück: nur leicht Richtung Hohlkreuz kippen, nie bis zum Anschlag, dann aufrichten und kurz bleiben – so findest Du die aufgerichtete Position", level: .kern),
+        Exercise(id: "bauchatmung", name: "Bauchatmung", hint: "ruhig in den Bauch atmen, Rippen weit werden lassen. 1 bis 2 Minuten – lässt sich gut mit Transversus zusammen machen", level: .optional),
         Exercise(id: "hueftbeuger", name: "Streckung des Hüftbeugers", hint: "kurz vor dem Kräftigen, damit sich das Becken aufrichten lässt: 2 × 20 bis 30 Sekunden pro Seite. Becken aufrichten, Po anspannen, kein Hohlkreuz.", level: .kern, section: .mobil),
         // Kräftigen
         Exercise(id: "curl_up", name: "Curl-up", hint: "Rückenlage, ein Bein angewinkelt, Hände unter die Lendenwirbelsäule, Kopf und Schultern 2 cm anheben. 5-3-1: erst 5, dann 3, dann 1 Wiederholung à 8 bis 10 Sekunden, kurze Pause dazwischen.", level: .kern),
         Exercise(id: "seitplanke", name: "Seitplanke", hint: "rechts und links: 5-3-1 × 10 Sekunden oder 3 × 20 bis 30 Sekunden pro Seite. Aufhören, solange Hüfte und Becken noch gerade sind – nicht bis zur Erschöpfung.", level: .kern),
         Exercise(id: "vierfuessler_diagonal", name: "Vierfüßler diagonal", hint: "rechter Arm vor, linkes Bein zurück, nur bis Hüfthöhe. 5-3-1 × 8 bis 10 Sekunden pro Seite. Rücken und Becken bleiben ruhig.", level: .kern),
         Exercise(id: "fersen_tippen", name: "Fersen-Tippen", hint: "Rückenlage, Beine 90 Grad, abwechselnd eine Ferse langsam zum Boden senken. 3 × 10 pro Seite. Rücken bleibt flach.", level: .kern),
-        Exercise(id: "schulterbruecke", name: "Schulterbrücke", hint: "täglich, 3 × 10 bis 12: hoch, oben 2 bis 3 Sekunden halten, langsam ablegen. Erst Becken aufrichten und Po anspannen, dann nur bis Knie, Hüfte und Schulter eine Linie bilden – nicht höher, kein Hohlkreuz.", level: .kern),
-        Exercise(id: "kniebeugen", name: "Kniebeugen", hint: "3 × 12 bis 15. Gewicht auf den Fersen, Knie über den Füßen, Rücken gerade. Zu leicht? Kurzhantel vor der Brust.", level: .kern),
-        Exercise(id: "kaefer", name: "Großer Käfer", hint: "Steigerung zum Fersen-Tippen – nur, wenn der Rücken dabei flach am Boden bleibt", level: .optional),
+        Exercise(id: "schulterbruecke", name: "Schulterbrücke", hint: "täglich, 3 × 10 bis 12: hoch, oben 2 bis 3 Sekunden halten, langsam ablegen. Erst Becken aufrichten und Po anspannen, dann nur bis Knie, Hüfte und Schulter eine Linie bilden – nicht höher, kein Hohlkreuz. Zu leicht und das ISG ruhig? Einbeinig, Becken bleibt waagerecht.", level: .kern),
+        Exercise(id: "kniebeugen", name: "Kniebeugen", hint: "3 × 12 bis 15. Gewicht auf den Fersen, Knie über den Füßen, Rücken gerade – nur so tief, dass das Becken nicht einrollt. Zu leicht? Kurzhantel vor der Brust, keine schwere Stange auf den Schultern.", level: .kern),
+        Exercise(id: "rudern_band", name: "Rudern mit Theraband", hint: "oberer Rücken, 2- bis 3-mal pro Woche: 3 × 12 bis 15. Band auf Bauchhöhe sicher befestigen (Türanker oder Geländer), beide Enden greifen, aufrecht stehen. Ellbogen eng am Körper nach hinten ziehen, Schulterblätter zusammen, 2 Sekunden halten, langsam zurück. Nicht zurücklehnen, kein Hohlkreuz.", level: .optional),
+        Exercise(id: "kaefer", name: "Großer Käfer", hint: "Steigerung zum Fersen-Tippen: 3 × 6 bis 8 pro Seite, langsam – nur, wenn der Rücken dabei flach am Boden bleibt", level: .optional),
         Exercise(id: "planke", name: "Planke", hint: "Auf den Unterarmen, 5-3-1 × 10 Sekunden mit voller Spannung: Po und Bauch fest, Ellbogen gedanklich zu den Füßen ziehen. Lieber kürzer und fester als lang. Becken hängt nicht durch. Spürst Du es im unteren Rücken: abbrechen.", level: .optional),
-        Exercise(id: "liegestuetze", name: "Liegestütze", hint: "Becken hängt nicht durch.", level: .optional),
-        Exercise(id: "beindrehen_seite", name: "Beindrehen in Seitenlage", hint: "Bein hinten nach oben drehen, mit Thera-Band – Becken bleibt ruhig, kein Hohlkreuz", level: .optional),
-        Exercise(id: "beinpresse", name: "Beinpresse", hint: "Rücken und Becken fest an der Lehne, Knie nicht ganz durchstrecken – im Studio statt Kniebeugen", level: .studio),
-        Exercise(id: "adduktoren", name: "Adduktoren-Maschine", hint: "Beine gegen den Widerstand zusammendrücken – Innenseite der Oberschenkel, langsam zurück", level: .studio),
-        Exercise(id: "abduktoren", name: "Abduktoren-Maschine", hint: "Beine gegen den Widerstand auseinanderdrücken – äußere Hüfte und Gesäß, Becken ruhig. Im Studio statt Beindrehen.", level: .studio),
+        Exercise(id: "liegestuetze", name: "Liegestütze", hint: "3 × 8 bis 12. Po und Bauch fest wie in der Planke, Becken hängt nicht durch. Zu schwer? Hände erhöht auf Bank oder Tisch.", level: .optional),
+        Exercise(id: "beindrehen_seite", name: "Beindrehen in Seitenlage", hint: "3 × 12 bis 15 pro Seite: Bein hinten nach oben drehen, mit Theraband – Becken bleibt ruhig, kein Hohlkreuz. Kräftigt die äußere Hüfte, die das Becken stabil hält.", level: .optional),
+        Exercise(id: "beinpresse", name: "Beinpresse", hint: "3 × 12 bis 15. Rücken und Becken fest an der Lehne – nur so tief, dass der Po nicht abhebt. Knie nicht ganz durchstrecken. Im Studio statt Kniebeugen.", level: .studio),
+        Exercise(id: "adduktoren", name: "Adduktoren-Maschine", hint: "3 × 12 bis 15, moderates Gewicht. Beine gegen den Widerstand zusammendrücken – Innenseite der Oberschenkel, langsam zurück", level: .studio),
+        Exercise(id: "abduktoren", name: "Abduktoren-Maschine", hint: "3 × 12 bis 15. Beine gegen den Widerstand auseinanderdrücken – äußere Hüfte und Gesäß, Becken ruhig. Im Studio statt Beindrehen.", level: .studio),
+        Exercise(id: "rudern_seilzug", name: "Rudern am Seilzug", hint: "oberer Rücken, im Studio statt Theraband: 3 × 10 bis 12. Aufrecht sitzen, Ellbogen eng nach hinten ziehen, Schulterblätter zusammen. Oberkörper bleibt ruhig – nicht vor- und zurückschaukeln. Noch rückenschonender: Rudermaschine mit Brustpolster.", level: .studio),
+        Exercise(id: "latzug", name: "Latzug", hint: "breiter Rücken: 3 × 10 bis 12. Stange vor dem Kopf zur Brust ziehen, nie in den Nacken. Rippen unten lassen, kein Hohlkreuz, Oberkörper fast aufrecht.", level: .studio),
         // Dehnen (nach dem Kräftigen)
-        Exercise(id: "stretching", name: "Lower Body Stretch (Peloton)", hint: "extra – deckt Hüftbeuger, Oberschenkel hinten, Gesäß und Wade weitgehend ab", isWorkout: true, isOptional: true, section: .dehnen),
+        Exercise(id: "stretching", name: "Lower Body Stretch (Peloton)", hint: "extra – deckt Hüftbeuger, Oberschenkel hinten, Gesäß und Wade weitgehend ab. Posen mit Hohlkreuz oder in Bauchlage auslassen.", isWorkout: true, isOptional: true, section: .dehnen),
         Exercise(id: "oberschenkel_hinten", name: "Oberschenkel hinten", hint: "im Liegen Bein hoch, Knie leicht gebeugt. 2 × 30 bis 45 Sekunden pro Seite, sanft.", level: .kern),
-        Exercise(id: "gesaess_dehnung", name: "Gesäß-Dehnung", hint: "Rückenlage, Knöchel aufs andere Knie, heranziehen. 2 × 30 bis 45 Sekunden pro Seite.", level: .optional),
+        Exercise(id: "oberschenkel_vorne", name: "Oberschenkel vorne", hint: "in Seitenlage (unteres Knie angezogen – das schützt vor dem Hohlkreuz) oder im Stehen mit Festhalten: Ferse zum Po ziehen, 2 × 30 bis 45 Sekunden pro Seite. Erst Po anspannen und Becken aufrichten, dann ziehen. Das Knie wandert nicht nach hinten. Nicht in Bauchlage.", level: .optional),
+        Exercise(id: "gesaess_dehnung", name: "Gesäß-Dehnung (Figure 4)", hint: "Rückenlage, Knöchel aufs andere Knie, heranziehen. 2 × 30 bis 45 Sekunden pro Seite, sanft. Sticht es am Kreuzbein oder in der Leiste: weniger ziehen.", level: .optional),
         Exercise(id: "wade", name: "Wade dehnen", hint: "an der Wand, 2 × 30 bis 45 Sekunden pro Seite", level: .optional),
-        Exercise(id: "stretching_seite", name: "Stretching in die Seite", hint: "links + rechts, Innenseiten der Oberschenkel dehnen – gern mehrfach am Tag", level: .optional),
+        Exercise(id: "stretching_seite", name: "Stretching in die Seite", hint: "links + rechts, Innenseiten der Oberschenkel dehnen. 2 × 30 Sekunden pro Seite, sanft – gern mehrfach am Tag", level: .optional),
+        Exercise(id: "knie_zur_brust", name: "Unterer Rücken: Knie zur Brust", hint: "zum Abschluss: Rückenlage, beide Knie mit den Händen sanft zur Brust ziehen, ruhig atmen. 2 × 20 bis 30 Sekunden. Entlastet den unteren Rücken – tut auch nach langem Stehen gut. Genauso gut: Päckchen (Kindhaltung).", level: .optional),
         // Workouts
-        Exercise(id: "pilates", name: "Pilates Workout", isWorkout: true),
-        Exercise(id: "yoga", name: "Yoga", hint: "extra – zählt nicht zum Tages-Soll", isWorkout: true, isOptional: true),
+        Exercise(id: "pilates", name: "Pilates Workout", hint: "zählt als voller Tag. Übungen mit Rückstreckung oder in Bauchlage (Swan, Swimming) auslassen.", isWorkout: true),
+        Exercise(id: "yoga", name: "Yoga", hint: "extra – zählt nicht zum Tages-Soll. Rückbeugen (Kobra, heraufschauender Hund, Rad) auslassen, Drehungen nur sanft.", isWorkout: true, isOptional: true),
     ]
 
     /// Kern-Programm: so viele Übungen umfasst das Tages-Soll ab `sollSwitch`. Jede Übung der Liste
@@ -208,6 +214,12 @@ enum Catalog {
         "gehen": IconSpec(category: .workout, head: CGPoint(x: 12, y: 4.5), line: "M12 7 L11 13 L8 19.5 M11 13 L15 19.5 M12 8.5 L15.5 11.5 M12 8.5 L8.5 10.5 M15.5 11.5 L19 20"),
         "yoga": IconSpec(category: .workout, head: CGPoint(x: 12, y: 7.4), line: "M12 10.5 L8.5 6 L11.2 2.8 M12 10.5 L15.5 6 L12.8 2.8 M12 10 L12 15.5 L12 21 M12 15.5 L16 17 L12.6 18.6 M6 21.5 L18 21.5"),
         "stretching": IconSpec(category: .dehnen, head: CGPoint(x: 9.8, y: 15.4), line: "M15.5 8 L15.5 20.5 M15.5 8 L11.2 13.2 M11.6 12.6 L14.2 20 M6.5 21 L20 21"),
+        "oberschenkel_vorne": IconSpec(category: .dehnen, head: CGPoint(x: 9, y: 4.5), line: "M9 7 L9 13 L8.5 20.5 M9 13 L11.5 18.5 L15 14.5 M9 9 L12.5 12 L15 14.5 M9 9 L5 11.5 M3.5 3 L3.5 21"),
+        "knie_zur_brust": IconSpec(category: .dehnen, head: CGPoint(x: 4.2, y: 16), line: "M6.2 17 L13.5 17.5 L10.8 10.5 L17.5 9.5 M8 16.8 L12.3 10.4"),
+        "rudern_band": IconSpec(category: .kraft, head: CGPoint(x: 7, y: 4.5), line: "M7 7 L7 13.5 L5.5 20.5 M7 13.5 L8.8 20.5 M7 9 L4.3 12.2 L9.5 11.5 L20 11", fill: "M20 3 L22 3 L22 21 L20 21 Z"),
+        "rudergeraet": IconSpec(category: .workout, head: CGPoint(x: 7, y: 6), line: "M7.3 8.4 L8.5 15 L13 12.5 L16.5 15.5 M7.6 10 L11 12 L16.5 12 M4 18 L20.5 18", fill: "M19.5 9.5 Q22.5 9.5 22.5 12.5 Q22.5 15.5 19.5 15.5 Q16.5 15.5 16.5 12.5 Q16.5 9.5 19.5 9.5 Z"),
+        "rudern_seilzug": IconSpec(category: .kraft, head: CGPoint(x: 8, y: 5.5), line: "M8 8 L8 15 L13.5 15 L17 17.5 M8 10 L5.6 13 L10.5 12.5 L19 12.5 M5 18 L11 18", fill: "M19 5 L22 5 L22 20 L19 20 Z"),
+        "latzug": IconSpec(category: .kraft, head: CGPoint(x: 12, y: 8.2), line: "M12 10.5 L12 16 L8 17.5 L8 21 M12 16 L16 17.5 L16 21 M12 11.8 L8 10.5 L6.5 4.5 M12 11.8 L16 10.5 L17.5 4.5 M12 3 L12 1", fill: "M3.5 3.2 L20.5 3.2 L20.5 4.8 L3.5 4.8 Z"),
     ]
 
     // MARK: Serien-Belohnung

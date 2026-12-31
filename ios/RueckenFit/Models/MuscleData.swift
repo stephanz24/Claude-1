@@ -12,7 +12,7 @@ enum Muscles {
     static let all: [Muscle] = [
         Muscle(id: "schultern", name: "Schultern"),
         Muscle(id: "brust", name: "Brust"),
-        Muscle(id: "arme", name: "Arme (Trizeps)"),
+        Muscle(id: "arme", name: "Arme"),
         Muscle(id: "bauch", name: "Gerader Bauch"),
         Muscle(id: "schraeg", name: "Seitliche Bauchmuskeln"),
         Muscle(id: "tiefbauch", name: "Tiefe Bauchmuskeln"),
@@ -58,6 +58,12 @@ enum Muscles {
         "gehen": ["waden": 1.0, "gesaess": 0.5, "quadrizeps": 0.5, "beinrueckseite": 0.5, "hueftbeuger": 0.3, "schultern": 0.3, "arme": 0.3],
         "yoga": ["tiefbauch": 0.5, "schultern": 0.5, "gesaess": 0.5, "unterer_ruecken": 0.5, "beinrueckseite": 0.3, "hueftbeuger": 0.3, "adduktoren": 0.3],
         "stretching": ["beinrueckseite": 0.3, "hueftbeuger": 0.3, "adduktoren": 0.3, "unterer_ruecken": 0.3, "schultern": 0.3],
+        "oberschenkel_vorne": ["quadrizeps": 0.3, "hueftbeuger": 0.3],
+        "knie_zur_brust": ["unterer_ruecken": 0.3, "gesaess": 0.3],
+        "rudern_band": ["oberer_ruecken": 1.0, "schultern": 0.5, "arme": 0.5],
+        "rudern_seilzug": ["oberer_ruecken": 1.0, "schultern": 0.5, "arme": 0.5],
+        "latzug": ["oberer_ruecken": 1.0, "arme": 0.5, "schultern": 0.3],
+        "rudergeraet": ["oberer_ruecken": 0.5, "quadrizeps": 0.5, "gesaess": 0.5, "beinrueckseite": 0.5, "arme": 0.5, "unterer_ruecken": 0.5],
         "beinheben_hinten": ["gesaess": 1.0, "beinrueckseite": 0.5],
         "beinheben_seite": ["huefte_aussen": 1.0, "gesaess": 0.5],
     ]

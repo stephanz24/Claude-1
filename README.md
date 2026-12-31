@@ -15,15 +15,17 @@ installieren kannst. Kein App Store, kein Account, keine Kosten.
   Die Hinweise nennen die Menge (Halte-Übungen 5-3-1 × 8 bis 10 Sekunden,
   dynamische 3 Sätze) – lieber kurz und sauber als bis zur Erschöpfung.
   - Aufwärmen: Zügiges Gehen / Wandern 30 Min. ★ (am besten bergauf auf dem
-    Laufband), Indoor Cycling (Peloton, zählt statt Gehen)
+    Laufband), Indoor Cycling (Peloton, zählt statt Gehen), Rudergerät
+    (kurz und locker, nur an guten Tagen)
   - Mobilisieren: Transversus ★, Becken kippen im Stehen ★, Bauchatmung,
     Hüftbeuger-Streckung ★ (kurz, damit sich das Becken aufrichten lässt)
   - Kräftigen: Curl-up ★, Seitplanke ★, Vierfüßler diagonal ★, Fersen-Tippen ★,
-    Schulterbrücke ★, Kniebeugen ★, Großer Käfer, Planke, Liegestütze,
-    Beindrehen in Seitenlage; im Studio Beinpresse, Adduktoren- und
-    Abduktoren-Maschine
+    Schulterbrücke ★, Kniebeugen ★, Rudern mit Theraband (oberer Rücken),
+    Großer Käfer, Planke, Liegestütze, Beindrehen in Seitenlage; im Studio
+    Beinpresse, Adduktoren- und Abduktoren-Maschine, Rudern am Seilzug, Latzug
   - Dehnen (zum Schluss): Lower Body Stretch (Peloton, Extra), Oberschenkel
-    hinten ★, Gesäß-Dehnung, Wade dehnen, Stretching in die Seite
+    hinten ★, Oberschenkel vorne, Gesäß-Dehnung (Figure 4), Wade dehnen,
+    Stretching in die Seite, Unterer Rücken: Knie zur Brust
   - Workouts: Pilates (zählt als voller Tag), Yoga (Extra)
 - **Frühere Übungen:** Sit-ups, Beinheben in Bauchlage und Superman sind
   seit dem 28. Dezember 2026 stillgelegt. Sie bleiben in Verlauf und
