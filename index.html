@@ -960,11 +960,11 @@ const EXERCISES = [
   { id: "curl_up",          level: "kern", name: "Curl-up", hint: "Rückenlage, ein Bein angewinkelt, Hände unter die Lendenwirbelsäule, Kopf und Schultern 2 cm anheben. 5-3-1: erst 5, dann 3, dann 1 Wiederholung à 8 bis 10 Sekunden, kurze Pause dazwischen." },
   { id: "seitplanke",       level: "kern", name: "Seitplanke", hint: "rechts und links: 5-3-1 × 10 Sekunden oder 3 × 20 bis 30 Sekunden pro Seite. Aufhören, solange Hüfte und Becken noch gerade sind – nicht bis zur Erschöpfung." },
   { id: "vierfuessler_diagonal", level: "kern", name: "Vierfüßler diagonal", hint: "rechter Arm vor, linkes Bein zurück, nur bis Hüfthöhe. 5-3-1 × 8 bis 10 Sekunden pro Seite. Rücken und Becken bleiben ruhig." },
-  { id: "fersen_tippen",    level: "kern", name: "Fersen-Tippen", hint: "Rückenlage, Beine 90 Grad, abwechselnd eine Ferse langsam zum Boden senken. 3 × 10 pro Seite. Rücken bleibt flach." },
+  { id: "kaefer",           level: "kern", name: "Großer Käfer", hint: "Rückenlage, Arme und Beine hoch, dann Arm und gegenüberliegendes Bein langsam lang strecken. 3 × 8 pro Seite, unten 2 bis 3 Sekunden halten. Der untere Rücken bleibt fest am Boden – hebt er ab, Bein weniger tief senken." },
   { id: "schulterbruecke",  level: "kern", name: "Schulterbrücke", hint: "täglich, 3 × 10 bis 12: hoch, oben 2 bis 3 Sekunden halten, langsam ablegen. Erst Becken aufrichten und Po anspannen, dann nur bis Knie, Hüfte und Schulter eine Linie bilden – nicht höher, kein Hohlkreuz. Zu leicht und das ISG ruhig? Einbeinig, Becken bleibt waagerecht." },
   { id: "kniebeugen",       level: "kern", name: "Kniebeugen", hint: "3 × 12 bis 15. Gewicht auf den Fersen, Knie über den Füßen, Rücken gerade – nur so tief, dass das Becken nicht einrollt. Zu leicht? Kurzhantel vor der Brust, keine schwere Stange auf den Schultern." },
   { id: "rudern_band",      level: "optional", name: "Rudern mit Theraband", hint: "oberer Rücken, 2- bis 3-mal pro Woche: 3 × 12 bis 15. Band auf Bauchhöhe sicher befestigen (Türanker oder Geländer), beide Enden greifen, aufrecht stehen. Ellbogen eng am Körper nach hinten ziehen, Schulterblätter zusammen, 2 Sekunden halten, langsam zurück. Nicht zurücklehnen, kein Hohlkreuz." },
-  { id: "kaefer",           level: "optional", name: "Großer Käfer", hint: "Steigerung zum Fersen-Tippen: 3 × 6 bis 8 pro Seite, langsam – nur, wenn der Rücken dabei flach am Boden bleibt" },
+  { id: "fersen_tippen",    level: "optional", name: "Fersen-Tippen", hint: "leichtere Variante vom Großen Käfer, für Tage, an denen der Rücken zwickt: Rückenlage, Beine 90 Grad, abwechselnd eine Ferse langsam zum Boden senken. 3 × 10 pro Seite. Rücken bleibt flach." },
   { id: "planke",           level: "optional", name: "Planke", hint: "Auf den Unterarmen, 5-3-1 × 10 Sekunden mit voller Spannung: Po und Bauch fest, Ellbogen gedanklich zu den Füßen ziehen. Lieber kürzer und fester als lang. Becken hängt nicht durch. Spürst Du es im unteren Rücken: abbrechen." },
   { id: "liegestuetze",     level: "optional", name: "Liegestütze", hint: "3 × 8 bis 12. Po und Bauch fest wie in der Planke, Becken hängt nicht durch. Zu schwer? Hände erhöht auf Bank oder Tisch." },
   { id: "beindrehen_seite", level: "optional", name: "Beindrehen in Seitenlage", hint: "3 × 12 bis 15 pro Seite: Bein hinten nach oben drehen, mit Theraband – Becken bleibt ruhig, kein Hohlkreuz. Kräftigt die äußere Hüfte, die das Becken stabil hält." },
@@ -980,7 +980,6 @@ const EXERCISES = [
   { id: "gesaess_dehnung",  level: "optional", name: "Gesäß-Dehnung (Figure 4)", hint: "Rückenlage, Knöchel aufs andere Knie, heranziehen. 2 × 30 bis 45 Sekunden pro Seite, sanft. Sticht es am Kreuzbein oder in der Leiste: weniger ziehen." },
   { id: "wade",             level: "optional", name: "Wade dehnen", hint: "an der Wand, 2 × 30 bis 45 Sekunden pro Seite" },
   { id: "stretching_seite", level: "optional", name: "Stretching in die Seite", hint: "links + rechts, Innenseiten der Oberschenkel dehnen. 2 × 30 Sekunden pro Seite, sanft – gern mehrfach am Tag" },
-  { id: "knie_zur_brust",   level: "optional", name: "Unterer Rücken: Knie zur Brust", hint: "zum Abschluss: Rückenlage, beide Knie mit den Händen sanft zur Brust ziehen, ruhig atmen. 2 × 20 bis 30 Sekunden. Entlastet den unteren Rücken – tut auch nach langem Stehen gut. Genauso gut: Päckchen (Kindhaltung)." },
   // Workouts
   { id: "pilates",          name: "Pilates Workout", workout: true, hint: "zählt als voller Tag. Übungen mit Rückstreckung oder in Bauchlage (Swan, Swimming) auslassen." },
   { id: "yoga",             name: "Yoga", workout: true, optional: true, hint: "extra – zählt nicht zum Tages-Soll. Rückbeugen (Kobra, heraufschauender Hund, Rad) auslassen, Drehungen nur sanft." },
@@ -989,12 +988,13 @@ const EXERCISES = [
    zählt dafür (z. B. im Studio Beinpresse statt Kniebeugen) – nur die Extras geben stattdessen Bonus. */
 const KERN_IDS = EXERCISES.filter(ex => ex.level === "kern").map(ex => ex.id);
 const LEVEL_CHIPS = { kern: ["kern", "★ Kern"], optional: ["opt", "optional"], studio: ["studio", "🏋️ Studio"] };
-/* Stillgelegte Übungen (Rückstreckung / Bauchlage): nicht mehr im Plan, bleiben aber in
+/* Stillgelegte Übungen (Rückstreckung, Bauchlage oder ohne Nutzen): nicht mehr im Plan, bleiben aber in
    Verlauf und Statistik. An Tagen vor SOLL_WECHSEL zählen sie weiter zum damaligen Soll. */
 const RETIRED = {
   situps:          "Sit-ups",
   beinheben_bauch: "Beinheben in Bauchlage",
   superman:        "Superman",
+  knie_zur_brust:  "Unterer Rücken: Knie zur Brust",
 };
 const SOLL_WECHSEL = "2026-12-28"; // ab diesem Tag gilt die neue Übungsliste
 const SOLL_ALT = 18;               // so viele Pflicht-Übungen hatte die Liste davor

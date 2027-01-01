@@ -19,18 +19,19 @@ installieren kannst. Kein App Store, kein Account, keine Kosten.
     (kurz und locker, nur an guten Tagen)
   - Mobilisieren: Transversus ★, Becken kippen im Stehen ★, Bauchatmung,
     Hüftbeuger-Streckung ★ (kurz, damit sich das Becken aufrichten lässt)
-  - Kräftigen: Curl-up ★, Seitplanke ★, Vierfüßler diagonal ★, Fersen-Tippen ★,
+  - Kräftigen: Curl-up ★, Seitplanke ★, Vierfüßler diagonal ★, Großer Käfer ★,
     Schulterbrücke ★, Kniebeugen ★, Rudern mit Theraband (oberer Rücken),
-    Großer Käfer, Planke, Liegestütze, Beindrehen in Seitenlage; im Studio
+    Fersen-Tippen, Planke, Liegestütze, Beindrehen in Seitenlage; im Studio
     Beinpresse, Adduktoren- und Abduktoren-Maschine, Rudern am Seilzug, Latzug
   - Dehnen (zum Schluss): Lower Body Stretch (Peloton, Extra), Oberschenkel
     hinten ★, Oberschenkel vorne, Gesäß-Dehnung (Figure 4), Wade dehnen,
-    Stretching in die Seite, Unterer Rücken: Knie zur Brust
+    Stretching in die Seite
   - Workouts: Pilates (zählt als voller Tag), Yoga (Extra)
 - **Frühere Übungen:** Sit-ups, Beinheben in Bauchlage und Superman sind
   seit dem 28. Dezember 2026 stillgelegt. Sie bleiben in Verlauf und
   Statistik (grau, „früher“); Tage davor werden weiter mit dem damaligen
-  Soll von 18 Übungen bewertet, damit Kalender, Serien und Booster gleich bleiben
+  Soll von 18 Übungen bewertet, damit Kalender, Serien und Booster gleich bleiben.
+  „Unterer Rücken: Knie zur Brust“ ist seit dem 1. Januar 2027 stillgelegt
 - **Stehzeit:** Pro Tag optional „Stehen am Stück (Minuten, ohne
   Nachwehen)“. Im Verlauf ein eigenes Diagramm (Monat / 12 Monate) mit
   Durchschnitt und Wochenziel (Ø der letzten 7 Tage + 10 %)

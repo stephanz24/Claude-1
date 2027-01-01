@@ -67,11 +67,11 @@ enum Catalog {
         Exercise(id: "curl_up", name: "Curl-up", hint: "Rückenlage, ein Bein angewinkelt, Hände unter die Lendenwirbelsäule, Kopf und Schultern 2 cm anheben. 5-3-1: erst 5, dann 3, dann 1 Wiederholung à 8 bis 10 Sekunden, kurze Pause dazwischen.", level: .kern),
         Exercise(id: "seitplanke", name: "Seitplanke", hint: "rechts und links: 5-3-1 × 10 Sekunden oder 3 × 20 bis 30 Sekunden pro Seite. Aufhören, solange Hüfte und Becken noch gerade sind – nicht bis zur Erschöpfung.", level: .kern),
         Exercise(id: "vierfuessler_diagonal", name: "Vierfüßler diagonal", hint: "rechter Arm vor, linkes Bein zurück, nur bis Hüfthöhe. 5-3-1 × 8 bis 10 Sekunden pro Seite. Rücken und Becken bleiben ruhig.", level: .kern),
-        Exercise(id: "fersen_tippen", name: "Fersen-Tippen", hint: "Rückenlage, Beine 90 Grad, abwechselnd eine Ferse langsam zum Boden senken. 3 × 10 pro Seite. Rücken bleibt flach.", level: .kern),
+        Exercise(id: "kaefer", name: "Großer Käfer", hint: "Rückenlage, Arme und Beine hoch, dann Arm und gegenüberliegendes Bein langsam lang strecken. 3 × 8 pro Seite, unten 2 bis 3 Sekunden halten. Der untere Rücken bleibt fest am Boden – hebt er ab, Bein weniger tief senken.", level: .kern),
         Exercise(id: "schulterbruecke", name: "Schulterbrücke", hint: "täglich, 3 × 10 bis 12: hoch, oben 2 bis 3 Sekunden halten, langsam ablegen. Erst Becken aufrichten und Po anspannen, dann nur bis Knie, Hüfte und Schulter eine Linie bilden – nicht höher, kein Hohlkreuz. Zu leicht und das ISG ruhig? Einbeinig, Becken bleibt waagerecht.", level: .kern),
         Exercise(id: "kniebeugen", name: "Kniebeugen", hint: "3 × 12 bis 15. Gewicht auf den Fersen, Knie über den Füßen, Rücken gerade – nur so tief, dass das Becken nicht einrollt. Zu leicht? Kurzhantel vor der Brust, keine schwere Stange auf den Schultern.", level: .kern),
         Exercise(id: "rudern_band", name: "Rudern mit Theraband", hint: "oberer Rücken, 2- bis 3-mal pro Woche: 3 × 12 bis 15. Band auf Bauchhöhe sicher befestigen (Türanker oder Geländer), beide Enden greifen, aufrecht stehen. Ellbogen eng am Körper nach hinten ziehen, Schulterblätter zusammen, 2 Sekunden halten, langsam zurück. Nicht zurücklehnen, kein Hohlkreuz.", level: .optional),
-        Exercise(id: "kaefer", name: "Großer Käfer", hint: "Steigerung zum Fersen-Tippen: 3 × 6 bis 8 pro Seite, langsam – nur, wenn der Rücken dabei flach am Boden bleibt", level: .optional),
+        Exercise(id: "fersen_tippen", name: "Fersen-Tippen", hint: "leichtere Variante vom Großen Käfer, für Tage, an denen der Rücken zwickt: Rückenlage, Beine 90 Grad, abwechselnd eine Ferse langsam zum Boden senken. 3 × 10 pro Seite. Rücken bleibt flach.", level: .optional),
         Exercise(id: "planke", name: "Planke", hint: "Auf den Unterarmen, 5-3-1 × 10 Sekunden mit voller Spannung: Po und Bauch fest, Ellbogen gedanklich zu den Füßen ziehen. Lieber kürzer und fester als lang. Becken hängt nicht durch. Spürst Du es im unteren Rücken: abbrechen.", level: .optional),
         Exercise(id: "liegestuetze", name: "Liegestütze", hint: "3 × 8 bis 12. Po und Bauch fest wie in der Planke, Becken hängt nicht durch. Zu schwer? Hände erhöht auf Bank oder Tisch.", level: .optional),
         Exercise(id: "beindrehen_seite", name: "Beindrehen in Seitenlage", hint: "3 × 12 bis 15 pro Seite: Bein hinten nach oben drehen, mit Theraband – Becken bleibt ruhig, kein Hohlkreuz. Kräftigt die äußere Hüfte, die das Becken stabil hält.", level: .optional),
@@ -87,7 +87,6 @@ enum Catalog {
         Exercise(id: "gesaess_dehnung", name: "Gesäß-Dehnung (Figure 4)", hint: "Rückenlage, Knöchel aufs andere Knie, heranziehen. 2 × 30 bis 45 Sekunden pro Seite, sanft. Sticht es am Kreuzbein oder in der Leiste: weniger ziehen.", level: .optional),
         Exercise(id: "wade", name: "Wade dehnen", hint: "an der Wand, 2 × 30 bis 45 Sekunden pro Seite", level: .optional),
         Exercise(id: "stretching_seite", name: "Stretching in die Seite", hint: "links + rechts, Innenseiten der Oberschenkel dehnen. 2 × 30 Sekunden pro Seite, sanft – gern mehrfach am Tag", level: .optional),
-        Exercise(id: "knie_zur_brust", name: "Unterer Rücken: Knie zur Brust", hint: "zum Abschluss: Rückenlage, beide Knie mit den Händen sanft zur Brust ziehen, ruhig atmen. 2 × 20 bis 30 Sekunden. Entlastet den unteren Rücken – tut auch nach langem Stehen gut. Genauso gut: Päckchen (Kindhaltung).", level: .optional),
         // Workouts
         Exercise(id: "pilates", name: "Pilates Workout", hint: "zählt als voller Tag. Übungen mit Rückstreckung oder in Bauchlage (Swan, Swimming) auslassen.", isWorkout: true),
         Exercise(id: "yoga", name: "Yoga", hint: "extra – zählt nicht zum Tages-Soll. Rückbeugen (Kobra, heraufschauender Hund, Rad) auslassen, Drehungen nur sanft.", isWorkout: true, isOptional: true),
@@ -97,12 +96,13 @@ enum Catalog {
     /// zählt dafür (z. B. im Studio Beinpresse statt Kniebeugen) – nur Extras geben stattdessen Bonus.
     static let kernIDs: [String] = exercises.filter { $0.level == .kern }.map(\.id)
 
-    /// Stillgelegte Übungen (Rückstreckung / Bauchlage): nicht mehr im Plan, bleiben aber in
+    /// Stillgelegte Übungen (Rückstreckung, Bauchlage oder ohne Nutzen): nicht mehr im Plan, bleiben aber in
     /// Verlauf und Statistik. An Tagen vor `sollSwitch` zählen sie weiter zum damaligen Soll.
     static let retired: [Exercise] = [
         Exercise(id: "situps", name: "Sit-ups", hint: "nicht mehr im Plan – antippen, um sie für diesen Tag zu entfernen"),
         Exercise(id: "beinheben_bauch", name: "Beinheben in Bauchlage", hint: "nicht mehr im Plan – antippen, um sie für diesen Tag zu entfernen"),
         Exercise(id: "superman", name: "Superman", hint: "nicht mehr im Plan – antippen, um sie für diesen Tag zu entfernen"),
+        Exercise(id: "knie_zur_brust", name: "Unterer Rücken: Knie zur Brust", hint: "nicht mehr im Plan – antippen, um sie für diesen Tag zu entfernen"),
     ]
     /// Ab diesem Tag gilt die neue Übungsliste
     static let sollSwitch = "2026-12-28"
