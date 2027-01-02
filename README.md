@@ -31,8 +31,11 @@ installieren kannst. Kein App Store, kein Account, keine Kosten.
   Bildschirm ist der Fortschrittsbalken, große Zahl für Sekunden oder
   Wiederholungen, Ansagen für Seitenwechsel und Pausen, Töne und Vibration
   (iPhone-App). Am Ende ist die Übung abgehakt, ein Tipp startet die nächste
-  offene Kern-Übung. Der Bildschirm bleibt an (Web-App: ab iOS 18.4). Bei
-  Kniebeugen und Liegestützen macht das Männchen im Takt mit. „Einstellen“ ändert
+  offene Kern-Übung. Der Bildschirm bleibt an (Web-App: ab iOS 18.4). Dabei
+  läuft ein Video zur richtigen Ausführung im Takt mit (je Seite gespiegelt),
+  darunter stehen zwei bis drei Merksätze, ✕ = vermeiden. Die Videos
+  (`videos/*.mp4`, oben Farbe, unten Deckkraft, KI-erzeugt) werden einmal geladen
+  und laufen danach auch offline. „Einstellen“ ändert
   Sätze, Wiederholungen, Sekunden, Tempo und Pause je Übung (gespeichert unter
   `rueckenfit-timer-v1`, getrennt von den Trainingsdaten). Der Kreis links hakt
   sofort ab, ohne Timer. Beim Nachtragen gibt es keinen Timer.
