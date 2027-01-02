@@ -823,7 +823,29 @@
   .tm-of { font-size: 1.25rem; font-weight: 700; }
   .tm-cue { font-size: 1.9rem; font-weight: 800; min-height: 1.3em; margin-top: 10px; line-height: 1.2; white-space: pre-line; }
   .tm-fig { height: min(30vh, 250px); margin-top: 4px; }
-  .tm-fig[hidden] { display: none; }
+
+  /* Video zur Ausführung: freigestellt, der Balken läuft dahinter durch */
+  .tm-film { flex: 0 1 auto; min-height: 0; max-height: min(40vh, 340px); width: calc(100% + 24px); margin: 8px -12px 0; position: relative; }
+  .tm-film canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 0.25s; }
+  .tm-film.on canvas { opacity: 1; }
+  .tm-film.flip canvas { transform: scaleX(-1); }
+  .tm-film[hidden] { display: none; }
+  .tm-keys { list-style: none; margin: 6px auto 0; padding: 0; text-align: left; font-size: 1.12rem; font-weight: 700; line-height: 1.25; }
+  .tm-keys li { display: flex; gap: 9px; padding: 3px 0; text-wrap: balance; }
+  .tm-keys svg { width: 20px; height: 20px; flex: none; margin-top: 1px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  .tm-keys .no svg { color: #ffd166; }
+  /* Mit Video steht die Zahl links und der Text rechts daneben – so bleibt Platz fürs Bild */
+  .tm.film .tm-stage { justify-content: space-between; }
+  .tm-count { display: flex; flex-direction: column; align-items: center; }
+  .tm.film .tm-count { flex-direction: row; justify-content: center; gap: 16px; width: 100%; padding: 8px 0 12px; }
+  .tm.film .tm-num { font-size: min(30vw, 15vh, 8.2rem); min-width: 1.15em; text-align: right; }
+  .tm.film .tm-num.long { font-size: min(20vw, 11vh, 5.6rem); min-width: 2.3em; }
+  .tm.film .tm-say { text-align: left; width: 10.5rem; }
+  .tm.film .tm-side { font-size: 1.2rem; min-height: 0; line-height: 1.2; }
+  .tm.film .tm-of { font-size: 1.05rem; }
+  .tm.film .tm-cue { font-size: 1.5rem; margin-top: 2px; min-height: 1.2em; }
+  .tm.film[data-kind="pause"] .tm-cue, .tm.film[data-kind="ready"] .tm-cue, .tm.film.paused .tm-cue { font-size: 1.15rem; }
+  @media (max-height: 620px) { .tm-keys { font-size: 1rem; } .tm-keys li { padding: 1px 0; } .tm.film .tm-count { padding: 4px 0 8px; } }
   .tm-sprite { height: 100%; margin: 0 auto; background-repeat: no-repeat; max-width: 100%; }
 
   /* Bedienung unten, alles mit dem Daumen erreichbar */
@@ -1050,11 +1072,16 @@
   <div class="tm-pills" id="tmPills" aria-hidden="true"></div>
   <div class="tm-note" id="tmNote"></div>
   <div class="tm-stage" id="tmStage">
-    <div class="tm-side" id="tmSide" aria-live="polite"></div>
-    <div class="tm-num" id="tmNum"></div>
-    <div class="tm-of" id="tmOf"></div>
-    <div class="tm-cue" id="tmCue"></div>
-    <div class="tm-fig" id="tmFig" hidden></div>
+    <div class="tm-film" id="tmFilm" aria-hidden="true"><canvas id="tmCanvas" width="720" height="540"></canvas></div>
+    <ul class="tm-keys" id="tmKeys"></ul>
+    <div class="tm-count">
+      <div class="tm-num" id="tmNum"></div>
+      <div class="tm-say">
+        <div class="tm-side" id="tmSide" aria-live="polite"></div>
+        <div class="tm-of" id="tmOf"></div>
+        <div class="tm-cue" id="tmCue"></div>
+      </div>
+    </div>
   </div>
   <div class="tm-ctl">
     <button id="tmPrev" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button>
@@ -1158,11 +1185,11 @@ const TIMER_PLANS = {
   vierfuessler_diagonal: { mode: "hold", series: [5, 3, 1], secs: 10, side: "each", gap: 3, rest: 10 },
   kaefer:           { mode: "reps", sets: 3, reps: 8, side: "alt", pace: 6, rest: 20, beats: [["strecken", 0.25], ["halten", 0.5], ["zurück", 0.25]] },
   schulterbruecke:  { mode: "reps", sets: 3, reps: 12, pace: 6, rest: 20, beats: [["hoch", 0.25], ["halten", 0.5], ["ablegen", 0.25]] },
-  kniebeugen:       { mode: "reps", sets: 3, reps: 15, pace: 4, rest: 30, beats: [["runter", 0.5], ["hoch", 0.5]], fig: "squat" },
+  kniebeugen:       { mode: "reps", sets: 3, reps: 15, pace: 4, rest: 30, beats: [["runter", 0.5], ["hoch", 0.5]] },
   rudern_band:      { mode: "reps", sets: 3, reps: 15, pace: 5, rest: 30, beats: [["ziehen", 0.25], ["halten", 0.4], ["zurück", 0.35]] },
   fersen_tippen:    { mode: "reps", sets: 3, reps: 10, side: "alt", pace: 3, rest: 20, beats: [["senken", 0.5], ["zurück", 0.5]] },
   planke:           { mode: "hold", series: [5, 3, 1], secs: 10, gap: 3, rest: 15 },
-  liegestuetze:     { mode: "reps", sets: 3, reps: 12, pace: 4, rest: 30, beats: [["runter", 0.5], ["hoch", 0.5]], fig: "pushup" },
+  liegestuetze:     { mode: "reps", sets: 3, reps: 12, pace: 4, rest: 30, beats: [["runter", 0.5], ["hoch", 0.5]] },
   beindrehen_seite: { mode: "reps", sets: 3, reps: 15, side: "each", pace: 3, rest: 10, beats: [["hoch", 0.5], ["ab", 0.5]] },
   beinpresse:       { mode: "reps", sets: 3, reps: 15, pace: 4, rest: 60, beats: [["drücken", 0.5], ["zurück", 0.5]] },
   adduktoren:       { mode: "reps", sets: 3, reps: 15, pace: 4, rest: 60, beats: [["zusammen", 0.5], ["zurück", 0.5]] },
@@ -1177,6 +1204,75 @@ const TIMER_PLANS = {
   stretching_seite: { mode: "hold", sets: 2, secs: 30, side: "each", rest: 5 },
   pilates:          { mode: "time", min: 30 },
   yoga:             { mode: "time", min: 30 },
+};
+/* Das Wichtigste zur Ausführung, groß lesbar während der Übung. "!" am Anfang = vermeiden. */
+const TIMER_KEYS = {
+  gehen:            ["Aufrecht, Blick nach vorn", "Arme locker mitschwingen", "!Nicht am Geländer festhalten"],
+  cycling:          ["Rücken lang", "Schultern locker", "Lenker eher hoch einstellen"],
+  rudergeraet:      ["Erst Beine, dann Rücken, dann Arme", "Rücken lang", "!Hinten nicht weit zurücklehnen"],
+  transversus:      ["Bauchnabel sanft nach innen ziehen", "Ruhig weiteratmen", "!Nicht pressen"],
+  becken_kippen:    ["Po anspannen und aufrichten", "Nur das Becken bewegt sich", "!Nie bis zum Anschlag kippen"],
+  bauchatmung:      ["Ruhig in den Bauch atmen", "Rippen weit werden lassen", "Schultern bleiben locker"],
+  hueftbeuger:      ["Po anspannen", "Becken aufrichten", "!Kein Hohlkreuz"],
+  curl_up:          ["Kopf und Schultern nur 2 cm hoch", "Hände unter dem unteren Rücken", "!Kinn nicht zur Brust ziehen"],
+  seitplanke:       ["Po und Bauch fest", "Hüfte oben, Körper gerade", "Ruhig weiteratmen"],
+  vierfuessler_diagonal: ["Bein nur bis Hüfthöhe", "Bauch fest, Becken ruhig", "!Kein Hohlkreuz"],
+  kaefer:           ["Unterer Rücken fest am Boden", "Arm und Bein lang strecken", "!Rücken hebt ab? Bein höher lassen"],
+  schulterbruecke:  ["Po anspannen, Becken aufrichten", "Knie, Hüfte, Schulter in einer Linie", "!Nicht höher – kein Hohlkreuz"],
+  kniebeugen:       ["Gewicht auf die Fersen", "Knie über den Füßen", "Rücken gerade, Bauch fest"],
+  rudern_band:      ["Ellbogen eng nach hinten", "Schulterblätter zusammen", "!Nicht zurücklehnen"],
+  fersen_tippen:    ["Rücken bleibt flach am Boden", "Knie bleibt gebeugt", "Ferse langsam senken"],
+  planke:           ["Po und Bauch fest", "Ellbogen zu den Füßen ziehen", "!Becken nicht durchhängen lassen"],
+  liegestuetze:     ["Po und Bauch fest", "Körper gerade wie ein Brett", "!Becken nicht durchhängen lassen"],
+  beindrehen_seite: ["Knie bleiben zusammen", "Nur der Fuß dreht nach oben", "Becken bleibt ruhig"],
+  beinpresse:       ["Rücken und Po fest an der Lehne", "!Po hebt ab? Weniger tief", "!Knie nicht ganz durchstrecken"],
+  adduktoren:       ["Gleichmäßig zusammendrücken", "Langsam zurück", "Rücken bleibt an der Lehne"],
+  abduktoren:       ["Gleichmäßig auseinanderdrücken", "Langsam zurück", "Becken bleibt ruhig"],
+  rudern_seilzug:   ["Ellbogen eng nach hinten", "Schulterblätter zusammen", "!Nicht vor- und zurückschaukeln"],
+  latzug:           ["Stange vor dem Kopf zur Brust", "Rippen unten lassen", "!Kein Hohlkreuz"],
+  stretching:       ["Sanft dehnen, ruhig atmen", "!Kein Hohlkreuz, keine Bauchlage"],
+  oberschenkel_hinten: ["Knie leicht gebeugt", "Rücken bleibt am Boden", "Sanft ziehen, ruhig atmen"],
+  oberschenkel_vorne:  ["Erst Po anspannen, dann ziehen", "Knie zeigt nach unten", "!Kein Hohlkreuz"],
+  gesaess_dehnung:  ["Knöchel aufs andere Knie", "Bein sanft heranziehen", "!Sticht es? Weniger ziehen"],
+  wade:             ["Hintere Ferse bleibt am Boden", "Hinteres Knie gestreckt", "Körper in einer Linie"],
+  stretching_seite: ["Beide Füße flach am Boden", "Oberkörper aufrecht", "Sanft dehnen, ruhig atmen"],
+  pilates:          ["Bauch fest, Rücken flach", "Ruhig weiteratmen", "!Bauchlage und Rückstrecken auslassen"],
+  yoga:             ["Ruhig und tief atmen", "Drehungen nur sanft", "!Rückbeugen auslassen"],
+};
+/* Videos zur Ausführung (videos/<id>.mp4, oben Farbe, unten Deckkraft).
+   dur = Länge, reps = so viele Wiederholungen zeigt es, hold = [von, bis] die Haltephase, side = gezeigte Seite (die andere wird gespiegelt). */
+const TIMER_FILMS = {
+  gehen: { dur: 4.292, h: 540, still: 0 },
+  cycling: { dur: 4, h: 540, still: 0 },
+  rudergeraet: { dur: 3, h: 432, still: 1.167 },
+  transversus: { dur: 7.583, h: 272, still: 1.583, hold: [1.583, 5.583] },
+  becken_kippen: { dur: 5, h: 540, still: 0, reps: 1 },
+  bauchatmung: { dur: 10, h: 256, still: 4, reps: 1 },
+  hueftbeuger: { dur: 8, h: 540, still: 1.792, hold: [1.792, 5.792], side: "rechts" },
+  curl_up: { dur: 6.792, h: 240, still: 1, hold: [1, 5] },
+  seitplanke: { dur: 4, h: 368, still: 0, side: "rechts" },
+  vierfuessler_diagonal: { dur: 8.375, h: 368, still: 2, hold: [2, 6], side: "links" },
+  kaefer: { dur: 12, h: 352, still: 1.5, reps: 2 },
+  schulterbruecke: { dur: 6, h: 304, still: 1.5, reps: 1 },
+  kniebeugen: { dur: 4, h: 540, still: 2, reps: 1 },
+  rudern_band: { dur: 5, h: 540, still: 1.25, reps: 1 },
+  fersen_tippen: { dur: 6, h: 384, still: 1.5, reps: 2 },
+  planke: { dur: 4, h: 304, still: 0 },
+  liegestuetze: { dur: 4, h: 480, still: 2, reps: 1 },
+  beindrehen_seite: { dur: 3, h: 368, still: 1.5, reps: 1, side: "rechts" },
+  beinpresse: { dur: 4, h: 540, still: 2, reps: 1 },
+  adduktoren: { dur: 4, h: 540, still: 2, reps: 1 },
+  abduktoren: { dur: 4, h: 540, still: 2, reps: 1 },
+  rudern_seilzug: { dur: 4, h: 540, still: 2, reps: 1 },
+  latzug: { dur: 4, h: 540, still: 2, reps: 1 },
+  stretching: { src: "oberschenkel_hinten", dur: 8, h: 432, still: 1.792 },
+  oberschenkel_hinten: { dur: 8, h: 432, still: 1.792, hold: [1.792, 5.792], side: "links" },
+  oberschenkel_vorne: { dur: 8, h: 540, still: 1.792, hold: [1.792, 5.792], side: "rechts" },
+  gesaess_dehnung: { dur: 8, h: 384, still: 1.792, hold: [1.792, 5.792], side: "rechts" },
+  wade: { dur: 8, h: 540, still: 1.792, hold: [1.792, 5.792], side: "rechts" },
+  stretching_seite: { dur: 8, h: 540, still: 1.792, hold: [1.792, 5.792], side: "rechts" },
+  pilates: { dur: 4, h: 416, still: 0 },
+  yoga: { dur: 6, h: 540, still: 0 },
 };
 const TIMER_READY = 5;   // Sekunden zum Einnehmen der Position
 const TIMER_SWITCH = 5;  // Sekunden zum Seitenwechsel
@@ -3278,8 +3374,10 @@ function openTimer(id, resume) {
   tmRun.pills = [];
   tmEl("tmPills").innerHTML = work.length < 2 ? "" : work.map((s, i) => '<i class="' + (i && (s.group !== work[i - 1].group || (s.holds > 1 && s.side !== work[i - 1].side)) ? "gap" : "") + '"><b></b></i>').join("");
   tmRun.pills = [...tmEl("tmPills").children];
-  tmEl("tmFig").hidden = !plan.fig;
-  tmEl("tmFig").innerHTML = plan.fig ? tmSpriteHTML(plan.fig) : "";
+  tmEl("tmKeys").innerHTML = (TIMER_KEYS[id] || []).map(k => k[0] === "!"
+    ? '<li class="no"><svg viewBox="0 0 24 24" aria-label="Vermeiden:" role="img"><path d="M6 6l12 12M18 6L6 18"/></svg>' + k.slice(1) + "</li>"
+    : '<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>' + k + "</li>").join("");
+  tmFilmOpen(id);
   root.hidden = false;
   document.body.classList.add("tm-open");
   root.focus({ preventScroll: true });
@@ -3287,13 +3385,114 @@ function openTimer(id, resume) {
 }
 function closeTimer() {
   cancelAnimationFrame(tmRaf);
+  tmFilmClose();
   tmRun = null; tmPersist(); tmReleaseLock();
   tmEl("tm").hidden = true;
   tmEl("tmConfetti").innerHTML = "";
   document.body.classList.remove("tm-open");
 }
 
-/* Männchen: eine Wiederholung = die ersten 24 Bilder, im Takt des Timers */
+/* ---- Video zur Ausführung ----
+   Das Video trägt unter dem Bild seine Deckkraft; WebGL setzt beides zusammen, so bleibt der Hintergrund durchsichtig.
+   Geladen wird als Ganzes (Blob): läuft damit auch offline und ohne Teil-Anfragen. */
+const tmFilm = { video: null, gl: null, id: "", at: -1, urls: {}, flip: false };
+function tmFilmLoad(id) {
+  const name = (TIMER_FILMS[id] || {}).src || id;
+  if (!TIMER_FILMS[id]) return Promise.reject();
+  if (tmFilm.urls[name]) return Promise.resolve(tmFilm.urls[name]);
+  return fetch("videos/" + name + ".mp4").then(r => { if (!r.ok) throw 0; return r.blob(); })
+    .then(b => tmFilm.urls[name] = URL.createObjectURL(b.type === "video/mp4" ? b : new Blob([b], { type: "video/mp4" })));
+}
+function tmFilmGL() {
+  const gl = tmEl("tmCanvas").getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false });
+  if (!gl) return null;
+  const sh = (type, src) => { const x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); return x; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, "attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}"));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, "precision mediump float;varying vec2 v;uniform sampler2D t;void main(){float a=smoothstep(.03,.97,texture2D(t,vec2(v.x,.5+v.y*.5)).g);vec3 c=texture2D(t,vec2(v.x,min(v.y*.5,.498))).rgb;gl_FragColor=vec4(c*a,a);}"));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, "p");
+  gl.vertexAttribPointer(gl.getAttribLocation(prog, "p"), 2, gl.FLOAT, false, 0, 0);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(w => gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE));
+  [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(f => gl.texParameteri(gl.TEXTURE_2D, f, gl.LINEAR));
+  return gl;
+}
+tmEl("tmCanvas").addEventListener("webglcontextlost", ev => { ev.preventDefault(); tmFilm.gl = null; });
+tmEl("tmCanvas").addEventListener("webglcontextrestored", () => { tmFilm.gl = tmFilmGL(); tmFilm.at = -1; });
+function tmFilmShow(on) { tmEl("tm").classList.toggle("film", on); tmEl("tmFilm").hidden = !on; }
+function tmFilmOpen(id) {
+  const F = TIMER_FILMS[id];
+  tmFilmClose();
+  if (F && !tmFilm.gl) tmFilm.gl = tmFilmGL();
+  tmFilmShow(!!(F && tmFilm.gl));
+  if (!F || !tmFilm.gl) return;
+  tmFilm.id = id; tmFilm.flip = false;
+  tmEl("tmFilm").style.aspectRatio = 720 + " / " + F.h;
+  tmEl("tmCanvas").height = F.h; tmFilm.gl.viewport(0, 0, 720, F.h);
+  const v = tmFilm.video = tmFilm.video || document.createElement("video");
+  v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.setAttribute("muted", ""); v.loop = true; v.preload = "auto"; v.disableRemotePlayback = true;
+  const start = url => { if (tmFilm.id !== id) return; v.src = url; tmFilmPlay(); };
+  const ready = tmFilm.urls[F.src || id];
+  if (ready) start(ready);  // gleich im Antippen starten – sonst blockt der Stromsparmodus
+  else tmFilmLoad(id).then(start).catch(() => { if (tmFilm.id === id) { tmFilmClose(); tmFilmShow(false); } });
+}
+function tmFilmPlay() { const v = tmFilm.video; if (v && v.src && v.paused && !bfStage.reduce) { const q = v.play(); if (q) q.catch(() => {}); } }
+function tmFilmClose() {
+  const v = tmFilm.video;
+  tmFilm.id = ""; tmFilm.at = -1; tmFilm.seg = -1;
+  tmEl("tmFilm").classList.remove("on", "flip");
+  if (v && v.src) { v.pause(); v.removeAttribute("src"); v.load(); }
+}
+/* Bei jedem Bild: Video im Takt der Übung halten und zeichnen */
+function tmFilmTick(i, s, el, paused) {
+  const v = tmFilm.video, F = TIMER_FILMS[tmFilm.id], R = tmRun, p = R.plan;
+  if (!F || !v || v.readyState < 2) return;
+  const work = s.kind === "work", now = v.currentTime, near = (a, b, tol) => { let d = Math.abs(a - b); return Math.min(d, F.dur - d) <= tol; };
+  const go = t => { if (!v.seeking) v.currentTime = t; };
+  // Gezeigte Seite: in der Pause schon die nächste
+  const next = R.segs.slice(i).find(q => q.kind === "work") || s, flip = !!(F.side && next.side && next.side !== F.side);
+  if (flip !== tmFilm.flip) { tmFilm.flip = flip; tmEl("tmFilm").classList.toggle("flip", flip); }
+  const fresh = tmFilm.seg !== i;
+  tmFilm.seg = i;
+  if (bfStage.reduce) {  // Bewegung reduziert: nur die Endposition
+    const still = F.hold ? F.hold[0] : F.still || 0;
+    if (Math.abs(now - still) > 0.1) go(still);
+  } else {
+    let rate = 1;
+    if (F.reps && p.mode === "reps") {
+      const one = F.dur / F.reps;
+      rate = Math.min(4, Math.max(0.25, one / p.pace));
+      if (work) { const t = el / p.pace % F.reps * one; if (!near(now, t, 0.3)) go(Math.min(F.dur - 0.05, t + 0.05)); }
+      else if (fresh) go(0);
+    } else if (F.hold && p.mode === "hold") {
+      if (work) { if (fresh) go(Math.min(F.hold[0], el)); else if (now >= F.hold[1] - 0.07) go(F.hold[0]); }
+      else if (fresh) go(s.why === "side" || s.kind === "ready" ? 0 : F.hold[1]);
+    }
+    if (v.playbackRate !== rate) v.playbackRate = rate;
+    if (paused) { if (!v.paused) v.pause(); } else tmFilmPlay();
+  }
+  const gl = tmFilm.gl;
+  if (!gl || v.currentTime === tmFilm.at || v.seeking) return;
+  tmFilm.at = v.currentTime;
+  try {
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    tmEl("tmFilm").classList.add("on");
+  } catch (e) { tmFilmClose(); tmFilmShow(false); }
+}
+/* Kern-Videos in Ruhe vorab laden, damit sie beim Antippen sofort da sind (und offline) */
+function tmFilmPreload() {
+  if (navigator.connection && navigator.connection.saveData) return;
+  EXERCISES.filter(ex => ex.level === "kern" && TIMER_FILMS[ex.id]).reduce((q, ex) => q.then(() => tmFilmLoad(ex.id)).catch(() => {}), Promise.resolve());
+}
+setTimeout(tmFilmPreload, 2500);
+
+/* Männchen auf dem Geschafft-Bild */
 function tmSpriteHTML(name) {
   const A = BF_ANIMS[name];
   return '<div class="tm-sprite" style="aspect-ratio:' + A.w + "/" + A.h + ";background-image:url(figur/bf_" + name + ".webp);background-size:" +
@@ -3366,7 +3565,6 @@ function tmFrame() {
       cue = p.beats[b][0];
       const key = r * 10 + b;
       if (key !== R.beat) { if (R.beat >= 0 && !paused) tmFeel(b === 0 ? "rep" : "beat", b === 0 ? 20 : 0); R.beat = key; }
-      if (p.fig) tmSprite(tmEl("tmFig"), p.fig, Math.min(23, Math.floor(q * 24)));
     } else if (p.mode === "time") {
       num = tmClock(Math.floor(el) + 0.001 > el ? el : Math.floor(el)); long = true;
       of = "von " + p.min + " Min.";
@@ -3383,7 +3581,6 @@ function tmFrame() {
     const next = tmNextText(i);
     cue = s.why === "gap" ? "" : next ? "Gleich: " + next : "";
     if (secNew && sec <= 3 && !paused && s.why !== "gap") tmFeel("tick");
-    if (p.fig) tmSprite(tmEl("tmFig"), p.fig, 0);
   }
   if (paused) { side = "Angehalten"; cue = "Tippen zum Weitermachen"; }
   const n = tmEl("tmNum");
@@ -3392,6 +3589,7 @@ function tmFrame() {
     if (p.mode === "reps" && s.kind === "work") { n.classList.remove("bump"); void n.offsetWidth; n.classList.add("bump"); }
   }
   tmSet("tmSide", side); tmSet("tmOf", of); tmSet("tmCue", cue);
+  tmFilmTick(i, s, el, paused);
   tmRaf = requestAnimationFrame(tmFrame);
 }
 
@@ -3417,6 +3615,7 @@ function tmNextExercise(id) {
 function tmFinish(endMs) {
   const R = tmRun, key = dateKey(new Date(endMs));
   R.finished = true;
+  tmFilmClose();
   tmPersist(); tmReleaseLock();
   const before = streakInfo(R.id).count, e = entry(key);
   if (!e.done.includes(R.id)) { e.done.push(R.id); save(); }

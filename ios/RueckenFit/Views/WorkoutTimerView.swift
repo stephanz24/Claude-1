@@ -50,9 +50,28 @@ private struct TimerPlayerView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TimelineView(.animation(paused: paused)) { timeline in
-                content(workout.frame(at: timeline.date))
+            VStack(spacing: 0) {
+                TimelineView(.animation(paused: paused)) { timeline in
+                    head(workout.frame(at: timeline.date))
+                }
+                if let film {
+                    TimerFilmView(film: film, workout: workout)
+                        .aspectRatio(720 / film.height, contentMode: .fit)
+                        .padding(.horizontal, -12)
+                        .frame(maxWidth: .infinity, maxHeight: 340)
+                        .layoutPriority(-1)
+                        .padding(.top, 6)
+                        .accessibilityHidden(true)
+                }
+                Spacer(minLength: 0)
+                keyFacts
+                Spacer(minLength: 0)
+                TimelineView(.animation(paused: paused)) { timeline in
+                    count(workout.frame(at: timeline.date))
+                }
+                .padding(.bottom, 10)
             }
+            .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
             .onTapGesture { workout.toggle() }
             controls
@@ -88,7 +107,9 @@ private struct TimerPlayerView: View {
         .accessibilityHidden(true)
     }
 
-    private func content(_ f: WorkoutTimer.Frame) -> some View {
+    private var film: TimerFilm? { TimerFilm.all[run.exercise.id] }
+
+    private func head(_ f: WorkoutTimer.Frame) -> some View {
         VStack(spacing: 14) {
             HStack(spacing: 12) {
                 ExerciseIcon(id: run.exercise.id, size: 40)
@@ -102,46 +123,58 @@ private struct TimerPlayerView: View {
                     .monospacedDigit()
             }
             .frame(minHeight: 44)
-
             if !f.pills.isEmpty { pills(f.pills) }
-
-            GeometryReader { geo in
-                let big = min(geo.size.width * (f.isClock ? 0.3 : 0.5), geo.size.height * (run.plan.figure == nil ? 0.42 : 0.34))
-                VStack(spacing: 4) {
-                    Text(f.side.isEmpty ? " " : f.side).font(.title2.weight(.heavy))
-                    Text(f.number)
-                        .font(.system(size: big, weight: .heavy))
-                        .monospacedDigit()
-                        .tracking(-big * 0.04)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.4)
-                        .frame(height: big * 1.02)
-                        .scaleEffect(reduceMotion ? 1 : 1 + 0.09 * f.bump)
-                    Text(f.of.isEmpty ? " " : f.of).font(.title3.weight(.bold))
-                    Text(f.cue.isEmpty ? " " : f.cue)
-                        .font(.title.weight(.heavy))
-                        .multilineTextAlignment(.center)
-                        .minimumScaleFactor(0.7)
-                        .padding(.top, 6)
-                    if let figure = figureAnim {
-                        TimerFigure(anim: figure, frame: f.figureFrame)
-                            .frame(maxHeight: geo.size.height * 0.36)
-                            .padding(.top, 4)
-                    }
-                }
-                .frame(width: geo.size.width, height: geo.size.height)
-            }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.updatesFrequently)
     }
 
-    private var figureAnim: BFAnim? {
-        switch run.plan.figure {
-        case "squat": return .squat
-        case "pushup": return .pushup
-        default: return nil
+    /// Das Wichtigste zur Ausführung: Haken = so machen, Kreuz = vermeiden
+    private var keyFacts: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(TimerFilm.keys[run.exercise.id] ?? [], id: \.self) { key in
+                let avoid = key.hasPrefix("!")
+                HStack(alignment: .firstTextBaseline, spacing: 9) {
+                    Image(systemName: avoid ? "xmark" : "checkmark")
+                        .font(.system(size: 16, weight: .heavy))
+                        .foregroundStyle(avoid ? Color(hex: 0xFFD166) : .white)
+                        .frame(width: 20)
+                        .accessibilityLabel(avoid ? "Vermeiden:" : "")
+                        .accessibilityHidden(!avoid)
+                    Text(avoid ? String(key.dropFirst()) : key)
+                        .font(.system(size: 18, weight: .bold))
+                        .minimumScaleFactor(0.8)
+                }
+            }
         }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Zahl links, Ansage rechts daneben – so bleibt Platz für das Video
+    private func count(_ f: WorkoutTimer.Frame) -> some View {
+        HStack(spacing: 16) {
+            Text(f.number)
+                .font(.system(size: f.isClock ? 78 : 118, weight: .heavy))
+                .monospacedDigit()
+                .tracking(f.isClock ? -3 : -5)
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
+                .frame(width: f.isClock ? 172 : 150, height: 112, alignment: .trailing)
+                .scaleEffect(reduceMotion ? 1 : 1 + 0.09 * f.bump)
+            VStack(alignment: .leading, spacing: 2) {
+                if !f.side.isEmpty { Text(f.side).font(.system(size: 19, weight: .heavy)) }
+                if !f.of.isEmpty { Text(f.of).font(.system(size: 17, weight: .bold)) }
+                if !f.cue.isEmpty {
+                    Text(f.cue)
+                        .font(.system(size: f.isWork && !paused ? 24 : 18, weight: .heavy))
+                        .minimumScaleFactor(0.7)
+                }
+            }
+            .frame(width: 164, alignment: .leading)
+        }
+        .frame(maxWidth: .infinity, minHeight: 112, maxHeight: 112)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.updatesFrequently)
     }
 
     private func pills(_ pills: [WorkoutTimer.Pill]) -> some View {

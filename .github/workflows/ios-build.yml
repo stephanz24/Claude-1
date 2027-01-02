@@ -21,7 +21,7 @@ jobs:
       - name: Timer rechnet wie die Web-App
         run: |
           cd ios
-          swiftc RueckenFit/Models/TimerPlan.swift Pruefung/main.swift -o "$RUNNER_TEMP/timercheck"
+          swiftc RueckenFit/Models/TimerPlan.swift RueckenFit/Models/TimerFilm.swift Pruefung/main.swift -o "$RUNNER_TEMP/timercheck"
           "$RUNNER_TEMP/timercheck" Pruefung/timer-erwartet.txt
 
       - name: Bauen für den iOS-Simulator
@@ -61,6 +61,9 @@ jobs:
           foto kniebeugen kniebeugen 29
           foto gehen gehen 600
           foto fertig seitplanke 217
+          foto kaefer kaefer 33
+          foto schulterbruecke schulterbruecke 30
+          foto links vierfuessler_diagonal 78
 
       - name: Bildschirmfotos sichern
         if: always()

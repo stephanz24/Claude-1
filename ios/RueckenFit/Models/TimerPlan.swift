@@ -28,8 +28,6 @@ struct TimerPlan: Equatable {
     var gap: Int = 0
     var side: Side? = nil
     var beats: [Beat] = []
-    /// Bewegung des Männchens, das im Takt mitmacht
-    var figure: String? = nil
 
     static let ready = 5
     static let sideSwitch = 5
@@ -47,11 +45,11 @@ struct TimerPlan: Equatable {
         "vierfuessler_diagonal": TimerPlan(mode: .hold, series: [5, 3, 1], secs: 10, rest: 10, gap: 3, side: .each),
         "kaefer": TimerPlan(mode: .reps, sets: 3, reps: 8, pace: 6, rest: 20, side: .alternating, beats: [.init("strecken", 0.25), .init("halten", 0.5), .init("zurück", 0.25)]),
         "schulterbruecke": TimerPlan(mode: .reps, sets: 3, reps: 12, pace: 6, rest: 20, beats: [.init("hoch", 0.25), .init("halten", 0.5), .init("ablegen", 0.25)]),
-        "kniebeugen": TimerPlan(mode: .reps, sets: 3, reps: 15, pace: 4, rest: 30, beats: [.init("runter", 0.5), .init("hoch", 0.5)], figure: "squat"),
+        "kniebeugen": TimerPlan(mode: .reps, sets: 3, reps: 15, pace: 4, rest: 30, beats: [.init("runter", 0.5), .init("hoch", 0.5)]),
         "rudern_band": TimerPlan(mode: .reps, sets: 3, reps: 15, pace: 5, rest: 30, beats: [.init("ziehen", 0.25), .init("halten", 0.4), .init("zurück", 0.35)]),
         "fersen_tippen": TimerPlan(mode: .reps, sets: 3, reps: 10, pace: 3, rest: 20, side: .alternating, beats: [.init("senken", 0.5), .init("zurück", 0.5)]),
         "planke": TimerPlan(mode: .hold, series: [5, 3, 1], secs: 10, rest: 15, gap: 3),
-        "liegestuetze": TimerPlan(mode: .reps, sets: 3, reps: 12, pace: 4, rest: 30, beats: [.init("runter", 0.5), .init("hoch", 0.5)], figure: "pushup"),
+        "liegestuetze": TimerPlan(mode: .reps, sets: 3, reps: 12, pace: 4, rest: 30, beats: [.init("runter", 0.5), .init("hoch", 0.5)]),
         "beindrehen_seite": TimerPlan(mode: .reps, sets: 3, reps: 15, pace: 3, rest: 10, side: .each, beats: [.init("hoch", 0.5), .init("ab", 0.5)]),
         "beinpresse": TimerPlan(mode: .reps, sets: 3, reps: 15, pace: 4, rest: 60, beats: [.init("drücken", 0.5), .init("zurück", 0.5)]),
         "adduktoren": TimerPlan(mode: .reps, sets: 3, reps: 15, pace: 4, rest: 60, beats: [.init("zusammen", 0.5), .init("zurück", 0.5)]),

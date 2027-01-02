@@ -1,31 +1,31 @@
-abduktoren|305|6|3|3 × 15 · 5 Min.
-adduktoren|305|6|3|3 × 15 · 5 Min.
-bauchatmung|125|2|1|12 Wdh. · 2 Min.
-becken_kippen|55|2|1|10 Wdh. · 1 Min.
-beindrehen_seite|310|12|6|3 × 15 je Seite · 5 Min.
-beinpresse|305|6|3|3 × 15 · 5 Min.
-curl_up|143|18|9|5-3-1 × 10 Sek. · 2 Min.
-cycling|1800|1|1|30 Min.
-fersen_tippen|225|6|3|3 × 10 je Seite · 4 Min.
-gehen|1800|1|1|30 Min.
-gesaess_dehnung|200|8|4|2 × 45 Sek. je Seite · 3 Min.
-hueftbeuger|140|8|4|2 × 30 Sek. je Seite · 2 Min.
-kaefer|333|6|3|3 × 8 je Seite · 6 Min.
-kniebeugen|245|6|3|3 × 15 · 4 Min.
-latzug|269|6|3|3 × 12 · 4 Min.
-liegestuetze|209|6|3|3 × 12 · 3 Min.
-oberschenkel_hinten|200|8|4|2 × 45 Sek. je Seite · 3 Min.
-oberschenkel_vorne|200|8|4|2 × 45 Sek. je Seite · 3 Min.
-pilates|1800|1|1|30 Min.
-planke|143|18|9|5-3-1 × 10 Sek. · 2 Min.
-rudergeraet|600|1|1|10 Min.
-rudern_band|290|6|3|3 × 15 · 5 Min.
-rudern_seilzug|269|6|3|3 × 12 · 4 Min.
-schulterbruecke|261|6|3|3 × 12 · 4 Min.
-seitplanke|220|12|6|3 × 30 Sek. je Seite · 4 Min.
-stretching|600|1|1|10 Min.
-stretching_seite|140|8|4|2 × 30 Sek. je Seite · 2 Min.
-transversus|141|20|10|10 × 10 Sek. · 2 Min.
-vierfuessler_diagonal|256|36|18|5-3-1 × 10 Sek. je Seite · 4 Min.
-wade|200|8|4|2 × 45 Sek. je Seite · 3 Min.
-yoga|1800|1|1|30 Min.
+abduktoren|305|6|3|3 × 15 · 5 Min.|abduktoren 1 -|Gleichmäßig auseinanderdrücken / Langsam zurück / Becken bleibt ruhig
+adduktoren|305|6|3|3 × 15 · 5 Min.|adduktoren 1 -|Gleichmäßig zusammendrücken / Langsam zurück / Rücken bleibt an der Lehne
+bauchatmung|125|2|1|12 Wdh. · 2 Min.|bauchatmung 1 -|Ruhig in den Bauch atmen / Rippen weit werden lassen / Schultern bleiben locker
+becken_kippen|55|2|1|10 Wdh. · 1 Min.|becken_kippen 1 -|Po anspannen und aufrichten / Nur das Becken bewegt sich / !Nie bis zum Anschlag kippen
+beindrehen_seite|310|12|6|3 × 15 je Seite · 5 Min.|beindrehen_seite 1 rechts|Knie bleiben zusammen / Nur der Fuß dreht nach oben / Becken bleibt ruhig
+beinpresse|305|6|3|3 × 15 · 5 Min.|beinpresse 1 -|Rücken und Po fest an der Lehne / !Po hebt ab? Weniger tief / !Knie nicht ganz durchstrecken
+curl_up|143|18|9|5-3-1 × 10 Sek. · 2 Min.|curl_up 0 - halten|Kopf und Schultern nur 2 cm hoch / Hände unter dem unteren Rücken / !Kinn nicht zur Brust ziehen
+cycling|1800|1|1|30 Min.|cycling 0 -|Rücken lang / Schultern locker / Lenker eher hoch einstellen
+fersen_tippen|225|6|3|3 × 10 je Seite · 4 Min.|fersen_tippen 2 -|Rücken bleibt flach am Boden / Knie bleibt gebeugt / Ferse langsam senken
+gehen|1800|1|1|30 Min.|gehen 0 -|Aufrecht, Blick nach vorn / Arme locker mitschwingen / !Nicht am Geländer festhalten
+gesaess_dehnung|200|8|4|2 × 45 Sek. je Seite · 3 Min.|gesaess_dehnung 0 rechts halten|Knöchel aufs andere Knie / Bein sanft heranziehen / !Sticht es? Weniger ziehen
+hueftbeuger|140|8|4|2 × 30 Sek. je Seite · 2 Min.|hueftbeuger 0 rechts halten|Po anspannen / Becken aufrichten / !Kein Hohlkreuz
+kaefer|333|6|3|3 × 8 je Seite · 6 Min.|kaefer 2 -|Unterer Rücken fest am Boden / Arm und Bein lang strecken / !Rücken hebt ab? Bein höher lassen
+kniebeugen|245|6|3|3 × 15 · 4 Min.|kniebeugen 1 -|Gewicht auf die Fersen / Knie über den Füßen / Rücken gerade, Bauch fest
+latzug|269|6|3|3 × 12 · 4 Min.|latzug 1 -|Stange vor dem Kopf zur Brust / Rippen unten lassen / !Kein Hohlkreuz
+liegestuetze|209|6|3|3 × 12 · 3 Min.|liegestuetze 1 -|Po und Bauch fest / Körper gerade wie ein Brett / !Becken nicht durchhängen lassen
+oberschenkel_hinten|200|8|4|2 × 45 Sek. je Seite · 3 Min.|oberschenkel_hinten 0 links halten|Knie leicht gebeugt / Rücken bleibt am Boden / Sanft ziehen, ruhig atmen
+oberschenkel_vorne|200|8|4|2 × 45 Sek. je Seite · 3 Min.|oberschenkel_vorne 0 rechts halten|Erst Po anspannen, dann ziehen / Knie zeigt nach unten / !Kein Hohlkreuz
+pilates|1800|1|1|30 Min.|pilates 0 -|Bauch fest, Rücken flach / Ruhig weiteratmen / !Bauchlage und Rückstrecken auslassen
+planke|143|18|9|5-3-1 × 10 Sek. · 2 Min.|planke 0 -|Po und Bauch fest / Ellbogen zu den Füßen ziehen / !Becken nicht durchhängen lassen
+rudergeraet|600|1|1|10 Min.|rudergeraet 0 -|Erst Beine, dann Rücken, dann Arme / Rücken lang / !Hinten nicht weit zurücklehnen
+rudern_band|290|6|3|3 × 15 · 5 Min.|rudern_band 1 -|Ellbogen eng nach hinten / Schulterblätter zusammen / !Nicht zurücklehnen
+rudern_seilzug|269|6|3|3 × 12 · 4 Min.|rudern_seilzug 1 -|Ellbogen eng nach hinten / Schulterblätter zusammen / !Nicht vor- und zurückschaukeln
+schulterbruecke|261|6|3|3 × 12 · 4 Min.|schulterbruecke 1 -|Po anspannen, Becken aufrichten / Knie, Hüfte, Schulter in einer Linie / !Nicht höher – kein Hohlkreuz
+seitplanke|220|12|6|3 × 30 Sek. je Seite · 4 Min.|seitplanke 0 rechts|Po und Bauch fest / Hüfte oben, Körper gerade / Ruhig weiteratmen
+stretching|600|1|1|10 Min.|oberschenkel_hinten 0 -|Sanft dehnen, ruhig atmen / !Kein Hohlkreuz, keine Bauchlage
+stretching_seite|140|8|4|2 × 30 Sek. je Seite · 2 Min.|stretching_seite 0 rechts halten|Beide Füße flach am Boden / Oberkörper aufrecht / Sanft dehnen, ruhig atmen
+transversus|141|20|10|10 × 10 Sek. · 2 Min.|transversus 0 - halten|Bauchnabel sanft nach innen ziehen / Ruhig weiteratmen / !Nicht pressen
+vierfuessler_diagonal|256|36|18|5-3-1 × 10 Sek. je Seite · 4 Min.|vierfuessler_diagonal 0 links halten|Bein nur bis Hüfthöhe / Bauch fest, Becken ruhig / !Kein Hohlkreuz
+wade|200|8|4|2 × 45 Sek. je Seite · 3 Min.|wade 0 rechts halten|Hintere Ferse bleibt am Boden / Hinteres Knie gestreckt / Körper in einer Linie
+yoga|1800|1|1|30 Min.|yoga 0 -|Ruhig und tief atmen / Drehungen nur sanft / !Rückbeugen auslassen

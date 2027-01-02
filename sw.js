@@ -1,4 +1,6 @@
-const CACHE = "rueckenfit-v36";
+const CACHE = "rueckenfit-v37";
+// Übungsvideos: eigener Speicher, bleibt bei App-Updates erhalten. Neue Videos unter gleichem Namen → Zahl erhöhen.
+const VIDEOS = "rueckenfit-videos-1";
 const ASSETS = [
   ".",
   "index.html",
@@ -27,7 +29,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k !== CACHE && k !== VIDEOS).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
@@ -36,6 +38,18 @@ self.addEventListener("activate", (e) => {
 // Netz zuerst, bei Offline aus dem Cache
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
+  // Videos ändern sich nicht: einmal laden, danach aus dem Speicher (auch offline)
+  if (new URL(e.request.url).pathname.includes("/videos/")) {
+    e.respondWith(
+      caches.open(VIDEOS).then((c) =>
+        c.match(e.request.url).then((m) => m || fetch(e.request).then((res) => {
+          if (res.status === 200) c.put(e.request.url, res.clone()).catch(() => {});
+          return res;
+        }))
+      )
+    );
+    return;
+  }
   e.respondWith(
     fetch(e.request)
       .then((res) => {

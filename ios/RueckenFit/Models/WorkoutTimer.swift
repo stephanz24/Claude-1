@@ -40,8 +40,6 @@ final class WorkoutTimer {
         var cue = ""
         /// Fortschritt je Arbeits-Abschnitt
         var pills: [Pill] = []
-        /// Bild der Kniebeuge / des Liegestützes, passend zum Takt
-        var figureFrame = 0
         /// Kleiner Hüpfer der Zahl bei jeder Wiederholung
         var bump = 0.0
     }
@@ -310,7 +308,6 @@ final class WorkoutTimer {
                 f.number = String(alternating ? r.index / 2 + 1 : r.index + 1)
                 f.of = "von \(p.reps)" + (alternating ? " je Seite" : "")
                 f.cue = p.beats.isEmpty ? "" : p.beats[r.beat].word
-                f.figureFrame = min(23, Int(r.share * 24))
                 f.bump = max(0, 1 - r.share * Double(p.pace) / 0.28)
             case .time:
                 let secs = Int(elapsed)
@@ -348,6 +345,25 @@ final class WorkoutTimer {
             f.bump = 0
         }
         return f
+    }
+
+    /// Stand des Ablaufs für das Video
+    struct Moment {
+        let index: Int
+        let kind: TimerSegment.Kind
+        let elapsed: Double
+        let plan: TimerPlan
+        /// Seite, die gerade dran ist – in der Pause schon die nächste
+        let side: String?
+        let paused: Bool
+    }
+
+    func moment(at date: Date) -> Moment? {
+        guard let run, finish == nil else { return nil }
+        let pos = min(run.total, position(at: date))
+        let i = segmentIndex(at: pos), s = run.segments[i]
+        let next = run.segments[i...].first { $0.kind == .work } ?? s
+        return Moment(index: i, kind: s.kind, elapsed: pos - s.start, plan: run.plan, side: next.side, paused: run.startedAt == nil)
     }
 
     static func clock(_ seconds: Double) -> String {
