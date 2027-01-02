@@ -39,7 +39,7 @@ jobs:
           grep -q "BUILD SUCCEEDED" build.log
 
       - name: Im Simulator starten und Bildschirmfotos machen
-        timeout-minutes: 12
+        timeout-minutes: 15
         run: |
           APP=$(find ios/build -maxdepth 2 -name RueckenFit.app | head -1)
           ID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP/Info.plist")
@@ -64,6 +64,13 @@ jobs:
           foto kaefer kaefer 33
           foto schulterbruecke schulterbruecke 30
           foto links vierfuessler_diagonal 78
+          # Zweites Foto ohne Neustart: bewegt sich das Video?
+          foto bewegung kaefer 20
+          sleep 1
+          xcrun simctl io "$DEV" screenshot --type=jpeg fotos/bewegung2.jpg > /dev/null 2>&1
+          swiftc ios/Pruefung/Bild/main.swift -o "$RUNNER_TEMP/bildcheck"
+          for n in seitplanke kniebeugen gehen kaefer schulterbruecke links; do "$RUNNER_TEMP/bildcheck" "fotos/$n.jpg"; done
+          "$RUNNER_TEMP/bildcheck" fotos/bewegung.jpg fotos/bewegung2.jpg
 
       - name: Bildschirmfotos sichern
         if: always()
