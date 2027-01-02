@@ -20,9 +20,9 @@ struct TodayView: View {
 
                 BoosterCard()
 
-                Card(title: "Deine Übungen heute", subtitle: "Einfach antippen zum Abhaken") {
+                Card(title: "Deine Übungen heute", subtitle: "Antippen startet den Timer und hakt am Ende ab. Der Kreis links hakt sofort ab.") {
                     LevelLegend()
-                    ExerciseList(key: key, showStreaks: true)
+                    ExerciseList(key: key, showStreaks: true, startsTimer: true)
                     ProgressRow(done: entry.requiredDone(for: key), total: Catalog.requiredTotal(key))
                 }
 

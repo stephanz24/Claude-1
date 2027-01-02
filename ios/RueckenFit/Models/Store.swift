@@ -44,6 +44,12 @@ final class Store {
         }
     }
 
+    /// Nach dem Timer: abhaken, falls noch nicht geschehen
+    func markDone(_ id: String, on key: String) {
+        guard !entry(key).done.contains(id) else { return }
+        update(key) { $0.done.append(id) }
+    }
+
     /// Stehzeit setzen; nil löscht den Wert
     func setStandMin(_ value: Int?, on key: String) {
         update(key) { e in e.standMin = value }

@@ -101,6 +101,9 @@ struct ExerciseRow: View {
     var streak: Store.StreakInfo? = nil
     /// Frühere (stillgelegte) Übung – grau
     var retired: Bool = false
+    /// Gesetzt: Antippen der Zeile startet den Timer, nur der Kreis hakt ab
+    var timerText: String? = nil
+    var onStart: (() -> Void)? = nil
     let action: () -> Void
 
     private static let chipBackground = Color.adaptive(light: 0xFFF1E6, dark: 0x4A2A17)
@@ -108,49 +111,81 @@ struct ExerciseRow: View {
     private static let chipBorder = Color.adaptive(light: 0xE0956A, dark: 0xB8683C)
 
     var body: some View {
-        Button(action: action) {
-            HStack(spacing: 12) {
-                ZStack {
-                    Circle().stroke(done ? (retired ? Color.secondary : Theme.green) : Theme.line, lineWidth: 2)
-                    if done {
-                        Circle().fill(retired ? Color.secondary : Theme.green)
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 14, weight: .bold))
-                            .foregroundStyle(.white)
-                    }
+        if let onStart {
+            HStack(spacing: 0) {
+                Button(action: action) {
+                    circle
+                        .padding(.trailing, 12)
+                        .padding(.leading, 4)
+                        .frame(maxHeight: .infinity)
+                        .contentShape(Rectangle())
                 }
-                .frame(width: 30, height: 30)
-
-                ExerciseIcon(id: exercise.id)
-                    .grayscale(retired ? 1 : 0)
-                    .opacity(retired ? 0.45 : (done ? 0.55 : 1))
-
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(exercise.name)
-                            .font(.body.weight(.medium))
-                            .strikethrough(done)
-                            .foregroundStyle(done ? Color.secondary : Color.primary)
-                        if let level = exercise.level {
-                            LevelChip(level: level)
-                                .opacity(done ? 0.6 : 1)
-                        }
-                        if let streak, streak.count >= 2 {
-                            streakChip(streak)
-                        }
-                    }
-                    if let hint = exercise.hint {
-                        Text(hint)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
+                .accessibilityLabel(exercise.name + " abhaken")
+                .accessibilityAddTraits(done ? .isSelected : [])
+                Button(action: onStart) {
+                    details.padding(.vertical, 10).contentShape(Rectangle())
                 }
-                Spacer(minLength: 0)
+                .accessibilityHint("Startet den Timer")
             }
-            .padding(.vertical, 10)
-            .contentShape(Rectangle())
+            .fixedSize(horizontal: false, vertical: true)
+            .buttonStyle(.plain)
+        } else {
+            Button(action: action) {
+                HStack(spacing: 12) { circle; details }
+                    .padding(.vertical, 10)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         }
-        .buttonStyle(.plain)
+    }
+
+    private var circle: some View {
+        ZStack {
+            Circle().stroke(done ? (retired ? Color.secondary : Theme.green) : Theme.line, lineWidth: 2)
+            if done {
+                Circle().fill(retired ? Color.secondary : Theme.green)
+                Image(systemName: "checkmark")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(.white)
+            }
+        }
+        .frame(width: 30, height: 30)
+    }
+
+    private var details: some View {
+        HStack(spacing: 12) {
+            ExerciseIcon(id: exercise.id)
+                .grayscale(retired ? 1 : 0)
+                .opacity(retired ? 0.45 : (done ? 0.55 : 1))
+
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(exercise.name)
+                        .font(.body.weight(.medium))
+                        .strikethrough(done)
+                        .foregroundStyle(done ? Color.secondary : Color.primary)
+                    if let level = exercise.level {
+                        LevelChip(level: level)
+                            .opacity(done ? 0.6 : 1)
+                    }
+                    if let streak, streak.count >= 2 {
+                        streakChip(streak)
+                    }
+                }
+                if let hint = exercise.hint {
+                    Text(hint)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                if let timerText {
+                    Label(timerText, systemImage: "play.fill")
+                        .labelStyle(TimerLabelStyle())
+                        .opacity(done ? 0.55 : 1)
+                        .padding(.top, 5)
+                }
+            }
+            Spacer(minLength: 0)
+        }
     }
 
     /// 🔥 = Serie läuft, ⏳ = Serie bis gestern, heute abhaken zum Fortsetzen
@@ -172,13 +207,32 @@ struct ExerciseRow: View {
     }
 }
 
+/// Grüne Pille "▶ 3 × 30 Sek. je Seite · 4 Min."
+struct TimerLabelStyle: LabelStyle {
+    private static let ink = Color.adaptive(light: 0x1C7A5A, dark: 0x7FD6B5)
+
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 6) {
+            configuration.icon.font(.system(size: 9, weight: .bold))
+            configuration.title.font(.caption.weight(.bold))
+        }
+        .foregroundStyle(Self.ink)
+        .padding(.horizontal, 11)
+        .padding(.vertical, 5)
+        .background(Theme.green.opacity(0.13), in: Capsule())
+    }
+}
+
 /// Die komplette Übungsliste für einen Tag: Aufwärmen, Mobilisieren, Kräftigen, Dehnen, Workouts.
 /// Stillgelegte Übungen erscheinen nur, wenn sie an diesem Tag abgehakt sind – zum Korrigieren.
 struct ExerciseList: View {
     let key: String
     var showStreaks: Bool = false
+    /// Heute: Antippen startet den Timer. Beim Nachtragen wird nur abgehakt.
+    var startsTimer: Bool = false
     @Environment(Store.self) private var store
     @Environment(Celebration.self) private var celebration
+    @Environment(WorkoutTimer.self) private var workout
 
     var body: some View {
         let entry = store.entry(key)
@@ -194,7 +248,9 @@ struct ExerciseList: View {
                 }
                 ExerciseRow(exercise: exercise,
                             done: entry.done.contains(exercise.id),
-                            streak: showStreaks ? store.streakInfo(exercise.id) : nil) {
+                            streak: showStreaks ? store.streakInfo(exercise.id) : nil,
+                            timerText: startsTimer ? workout.plan(exercise.id)?.rowText : nil,
+                            onStart: startsTimer ? { workout.start(exercise.id) } : nil) {
                     let before = store.streakInfo(exercise.id).count
                     store.toggleExercise(exercise.id, on: key)
                     celebration.check(store: store, exerciseID: exercise.id, before: before)
@@ -203,9 +259,8 @@ struct ExerciseList: View {
             if !retiredDone.isEmpty {
                 SectionLabel("Frühere Übungen")
                 ForEach(retiredDone) { exercise in
-                    ExerciseRow(exercise: exercise, done: true, retired: true) {
-                        store.toggleExercise(exercise.id, on: key)
-                    }
+                    ExerciseRow(exercise: exercise, done: true, retired: true,
+                                action: { store.toggleExercise(exercise.id, on: key) })
                 }
             }
         }
@@ -244,7 +299,7 @@ struct LevelLegend: View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 6) {
                 LevelChip(level: .kern)
-                Text("täglich, Dein Tages-Soll (30 Min. Gehen + ca. 25–30 Min. Übungen)")
+                Text("täglich, Dein Tages-Soll (30 Min. Gehen + ca. 35 Min. Übungen)")
                     .fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 14) {

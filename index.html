@@ -761,6 +761,123 @@
   .mu-chips button { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 0.8rem; cursor: pointer; }
   .mu-chips button.sel { border-color: var(--text); font-weight: 700; }
   .mu-chips .none { font-size: 0.8rem; color: var(--muted); }
+
+  /* ---------- Übungs-Timer (Vollbild) ---------- */
+  #exerciseList .checkbox-hit { align-self: stretch; display: flex; align-items: center; margin: -14px -7px -14px -4px; padding: 14px 7px 14px 4px; }
+  #exerciseList .exercise { -webkit-touch-callout: none; touch-action: manipulation; }
+  #exerciseList .exercise:active { background: color-mix(in srgb, var(--green) 9%, transparent); border-radius: 12px; }
+  .tm-go {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 7px; padding: 4px 11px 4px 9px;
+    border-radius: 999px; background: color-mix(in srgb, var(--green) 13%, transparent);
+    color: var(--green-dark); font-size: 0.78rem; font-weight: 700; white-space: nowrap;
+  }
+  .tm-go svg { width: 10px; height: 10px; fill: currentColor; flex-shrink: 0; }
+  .exercise.done .tm-go { opacity: 0.55; }
+  @media (prefers-color-scheme: dark) { .tm-go { color: #7fd6b5; } }
+
+  body.tm-open { overflow: hidden; }
+  .tm {
+    position: fixed; inset: 0; z-index: 60; overflow: hidden; color: #fff; display: flex; flex-direction: column;
+    background: color-mix(in srgb, var(--tm) 24%, #0b1512);
+    padding: calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 16px);
+    touch-action: manipulation; animation: tmIn 0.22s ease-out both;
+  }
+  .tm[hidden] { display: none; }
+  @keyframes tmIn { from { transform: translateY(6%); opacity: 0; } }
+  /* Der ganze Bildschirm ist der Balken */
+  .tm-fill {
+    position: absolute; inset: 0; background: var(--tm); transform-origin: left; transform: scaleX(0); will-change: transform;
+  }
+  .tm-edge {
+    position: absolute; top: 0; bottom: 0; left: 0; width: 5px; margin-left: -5px; background: #fff; opacity: 0.5; will-change: transform;
+  }
+  .tm[data-kind="pause"] .tm-fill, .tm[data-kind="ready"] .tm-fill { background: #35645a; }
+  .tm[data-kind="pause"] .tm-edge, .tm[data-kind="ready"] .tm-edge { opacity: 0.25; }
+  .tm.paused .tm-fill, .tm.paused .tm-edge { filter: saturate(0.35); }
+  .tm > *:not(.tm-fill):not(.tm-edge):not(.confetti):not(.tm-sheet) { position: relative; }
+
+  .tm-head { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+  .tm-head .ex-icon { width: 40px; height: 40px; }
+  .tm-head .ex-icon-bg { fill: rgba(255, 255, 255, 0.2); }
+  .tm-name { flex: 1; min-width: 0; font-size: 1.15rem; font-weight: 700; line-height: 1.2; }
+  .tm-left { font-size: 0.95rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tm-pills { display: flex; gap: 4px; margin-top: 14px; }
+  .tm-pills i { flex: 1; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.24); overflow: hidden; }
+  .tm-pills i.gap { margin-left: 9px; }
+  .tm-pills i b { display: block; height: 100%; width: 0; background: #fff; border-radius: 5px; }
+  .tm-pills i.full { animation: tmPop 0.4s cubic-bezier(0.2, 1.8, 0.4, 1); }
+  @keyframes tmPop { 40% { transform: scaleY(1.9); } }
+  .tm-note { margin-top: 10px; font-size: 0.85rem; }
+  .tm-note:empty { display: none; }
+
+  .tm-stage {
+    flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; cursor: pointer;
+  }
+  .tm-side { font-size: 1.5rem; font-weight: 800; min-height: 1.3em; }
+  .tm-num {
+    font-size: min(46vw, 26vh, 13rem); font-weight: 800; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums;
+  }
+  .tm-num.long { font-size: min(27vw, 20vh, 8rem); letter-spacing: -0.04em; }
+  .tm-num.bump { animation: tmBump 0.28s ease-out; }
+  @keyframes tmBump { 0% { transform: scale(1.09); } }
+  .tm-of { font-size: 1.25rem; font-weight: 700; }
+  .tm-cue { font-size: 1.9rem; font-weight: 800; min-height: 1.3em; margin-top: 10px; line-height: 1.2; white-space: pre-line; }
+  .tm-fig { height: min(30vh, 250px); margin-top: 4px; }
+  .tm-fig[hidden] { display: none; }
+  .tm-sprite { height: 100%; margin: 0 auto; background-repeat: no-repeat; max-width: 100%; }
+
+  /* Bedienung unten, alles mit dem Daumen erreichbar */
+  .tm-ctl { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .tm button { font-family: inherit; color: #fff; border: none; cursor: pointer; touch-action: manipulation; }
+  .tm-ctl button { background: rgba(255, 255, 255, 0.2); border-radius: 999px; height: 72px; flex: 1; display: flex; align-items: center; justify-content: center; }
+  .tm-ctl button svg { width: 30px; height: 30px; fill: currentColor; }
+  .tm-ctl .tm-main { flex: 1.7; height: 88px; background: #fff; color: #10201a; }
+  .tm-ctl .tm-main svg { width: 40px; height: 40px; }
+  .tm button:active { transform: scale(0.95); }
+  .tm button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .tm-row2 { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; }
+  .tm-row2 button { flex: 1; background: transparent; min-height: 48px; font-size: 0.95rem; font-weight: 700; border-radius: 12px; padding: 0 4px; }
+
+  /* Geschafft */
+  .tm-end { display: none; flex: 1; min-height: 0; flex-direction: column; text-align: center; }
+  .tm.finished .tm-end { display: flex; }
+  .tm.finished .tm-head, .tm.finished .tm-pills, .tm.finished .tm-note, .tm.finished .tm-stage, .tm.finished .tm-ctl, .tm.finished .tm-row2, .tm.finished .tm-edge { display: none; }
+  .tm.finished .tm-fill { background: #1c7a5a; transform: none !important; filter: none; }
+  .tm-endtop { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .tm-end .tm-fig { height: min(38vh, 320px); }
+  .tm-end h2 { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.02em; animation: celPop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+  .tm-what { font-size: 1.1rem; font-weight: 600; margin-top: 4px; }
+  .tm-streak { margin-top: 12px; padding: 6px 14px; border-radius: 999px; background: #f5b82e; color: #3a2600; font-weight: 800; }
+  .tm-streak:empty { display: none; }
+  .tm-day { width: 100%; margin: 18px 0 14px; }
+  .tm-day div { height: 14px; border-radius: 7px; background: rgba(0, 0, 0, 0.25); overflow: hidden; }
+  .tm-day div b { display: block; height: 100%; background: #fff; border-radius: 7px; transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.25s; }
+  .tm-day span { display: block; margin-top: 7px; font-size: 0.95rem; font-weight: 600; }
+  .tm-end .tm-next { width: 100%; min-height: 84px; border-radius: 24px; background: #fff; color: #10201a; font-size: 1.15rem; font-weight: 800; padding: 10px 18px; }
+  .tm-end .tm-next small { display: block; font-size: 0.85rem; font-weight: 600; color: #41564e; margin-top: 2px; }
+  .tm-end .tm-back { width: 100%; min-height: 52px; margin-top: 8px; background: transparent; font-size: 1rem; font-weight: 700; }
+
+  /* Einstellen */
+  .tm-sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; background: var(--card); color: var(--text); border-radius: 26px 26px 0 0;
+    padding: 20px 20px calc(env(safe-area-inset-bottom) + 18px); animation: tmIn 0.2s ease-out both; max-height: 92%; overflow-y: auto;
+  }
+  .tm-sheet[hidden] { display: none; }
+  .tm-sheet h3 { font-size: 1.1rem; margin-bottom: 6px; }
+  .tm-step { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .tm-step span { flex: 1; min-width: 0; font-weight: 600; }
+  .tm-step output { min-width: 74px; text-align: center; font-weight: 800; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+  .tm .tm-step button { flex-shrink: 0; width: 54px; height: 50px; border-radius: 14px; background: var(--bg); color: var(--text); font-size: 1.6rem; font-weight: 600; line-height: 1; }
+  .tm .tm-step button.tm-snd { width: auto; padding: 0 20px; font-size: 1rem; }
+  .tm-sheet .tm-sum { color: var(--muted); font-size: 0.85rem; margin: 12px 0; }
+  .tm .tm-apply { width: 100%; min-height: 60px; border-radius: 18px; background: var(--green-dark); font-size: 1.1rem; font-weight: 800; }
+  .tm .tm-reset { width: 100%; min-height: 48px; background: transparent; color: var(--muted); font-size: 0.95rem; font-weight: 600; margin-top: 4px; }
+  @media (max-height: 620px) {
+    .tm-ctl .tm-main { height: 72px; } .tm-ctl button { height: 60px; } .tm-fig { height: 22vh; } .tm-cue { font-size: 1.5rem; margin-top: 2px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tm, .tm-sheet, .tm-num.bump, .tm-pills i.full, .tm-end h2 { animation: none; }
+  }
 </style>
 </head>
 <body>
@@ -807,8 +924,8 @@
 
     <div class="card">
       <h2>Deine Übungen heute</h2>
-      <div class="sub">Einfach antippen zum Abhaken</div>
-      <div class="lvl-legend"><span><span class="lvl-chip kern">★ Kern</span> täglich, Dein Tages-Soll (30 Min. Gehen + ca. 25–30 Min. Übungen)</span>
+      <div class="sub">Antippen startet den Timer und hakt am Ende ab. Der Kreis links hakt sofort ab.</div>
+      <div class="lvl-legend"><span><span class="lvl-chip kern">★ Kern</span> täglich, Dein Tages-Soll (30 Min. Gehen + ca. 35 Min. Übungen)</span>
         <span><span class="lvl-chip opt">optional</span> wenn Zeit ist</span>
         <span><span class="lvl-chip studio">🏋️ Studio</span> nur mit Gerät</span></div>
       <div id="exerciseList"></div>
@@ -927,6 +1044,43 @@
   </div>
 </div>
 
+<div class="tm" id="tm" role="dialog" aria-modal="true" aria-labelledby="tmName" tabindex="-1" style="outline:none" hidden>
+  <div class="tm-fill" id="tmFill"></div><div class="tm-edge" id="tmEdge"></div>
+  <div class="tm-head"><span id="tmIcon"></span><div class="tm-name" id="tmName"></div><div class="tm-left" id="tmLeft"></div></div>
+  <div class="tm-pills" id="tmPills" aria-hidden="true"></div>
+  <div class="tm-note" id="tmNote"></div>
+  <div class="tm-stage" id="tmStage">
+    <div class="tm-side" id="tmSide" aria-live="polite"></div>
+    <div class="tm-num" id="tmNum"></div>
+    <div class="tm-of" id="tmOf"></div>
+    <div class="tm-cue" id="tmCue"></div>
+    <div class="tm-fig" id="tmFig" hidden></div>
+  </div>
+  <div class="tm-ctl">
+    <button id="tmPrev" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button>
+    <button id="tmMain" class="tm-main" aria-label="Pause"></button>
+    <button id="tmSkip" aria-label="Überspringen"><svg viewBox="0 0 24 24"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button>
+  </div>
+  <div class="tm-row2">
+    <button id="tmCancel">Abbrechen</button>
+    <button id="tmSet">Einstellen</button>
+    <button id="tmDone">Fertig ✓</button>
+  </div>
+  <div class="tm-end">
+    <div class="tm-endtop">
+      <div class="tm-fig" id="tmEndFig"></div>
+      <h2>Geschafft!</h2>
+      <div class="tm-what" id="tmWhat"></div>
+      <div class="tm-streak" id="tmStreak"></div>
+    </div>
+    <div class="tm-day"><div><b id="tmDayFill"></b></div><span id="tmDayText"></span></div>
+    <button class="tm-next" id="tmNext"></button>
+    <button class="tm-back" id="tmBack">Zur Liste</button>
+  </div>
+  <div class="confetti" id="tmConfetti"></div>
+  <div class="tm-sheet" id="tmSheet" hidden></div>
+</div>
+
 <nav>
   <button id="tabToday" class="active">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
@@ -958,7 +1112,7 @@ const EXERCISES = [
   { id: "hueftbeuger",      level: "kern", name: "Streckung des Hüftbeugers", section: "mobil", hint: "kurz vor dem Kräftigen, damit sich das Becken aufrichten lässt: 2 × 20 bis 30 Sekunden pro Seite. Becken aufrichten, Po anspannen, kein Hohlkreuz." },
   // Kräftigen
   { id: "curl_up",          level: "kern", name: "Curl-up", hint: "Rückenlage, ein Bein angewinkelt, Hände unter die Lendenwirbelsäule, Kopf und Schultern 2 cm anheben. 5-3-1: erst 5, dann 3, dann 1 Wiederholung à 8 bis 10 Sekunden, kurze Pause dazwischen." },
-  { id: "seitplanke",       level: "kern", name: "Seitplanke", hint: "rechts und links: 5-3-1 × 10 Sekunden oder 3 × 20 bis 30 Sekunden pro Seite. Aufhören, solange Hüfte und Becken noch gerade sind – nicht bis zur Erschöpfung." },
+  { id: "seitplanke",       level: "kern", name: "Seitplanke", hint: "3 × 30 Sekunden pro Seite. Aufhören, solange Hüfte und Becken noch gerade sind – nicht bis zur Erschöpfung." },
   { id: "vierfuessler_diagonal", level: "kern", name: "Vierfüßler diagonal", hint: "rechter Arm vor, linkes Bein zurück, nur bis Hüfthöhe. 5-3-1 × 8 bis 10 Sekunden pro Seite. Rücken und Becken bleiben ruhig." },
   { id: "kaefer",           level: "kern", name: "Großer Käfer", hint: "Rückenlage, Arme und Beine hoch, dann Arm und gegenüberliegendes Bein langsam lang strecken. 3 × 8 pro Seite, unten 2 bis 3 Sekunden halten. Der untere Rücken bleibt fest am Boden – hebt er ab, Bein weniger tief senken." },
   { id: "schulterbruecke",  level: "kern", name: "Schulterbrücke", hint: "täglich, 3 × 10 bis 12: hoch, oben 2 bis 3 Sekunden halten, langsam ablegen. Erst Becken aufrichten und Po anspannen, dann nur bis Knie, Hüfte und Schulter eine Linie bilden – nicht höher, kein Hohlkreuz. Zu leicht und das ISG ruhig? Einbeinig, Becken bleibt waagerecht." },
@@ -984,6 +1138,94 @@ const EXERCISES = [
   { id: "pilates",          name: "Pilates Workout", workout: true, hint: "zählt als voller Tag. Übungen mit Rückstreckung oder in Bauchlage (Swan, Swimming) auslassen." },
   { id: "yoga",             name: "Yoga", workout: true, optional: true, hint: "extra – zählt nicht zum Tages-Soll. Rückbeugen (Kobra, heraufschauender Hund, Rad) auslassen, Drehungen nur sanft." },
 ];
+/* ---------- Timer-Pläne ----------
+   Immer die größere Zahl aus den Hinweisen. Lässt sich in der App je Übung einstellen.
+   mode "hold" = halten (secs), "reps" = Wiederholungen im Takt (pace = Sekunden je Wiederholung), "time" = Minuten.
+   series: 5-3-1 – so viele Halte-Wiederholungen je Satz (sonst sets × 1).
+   side: "each" = erst rechts, dann links, "alt" = abwechselnd (reps gilt je Seite).
+   gap = kurz lösen zwischen Halte-Wiederholungen, rest = Pause zwischen Sätzen (Sekunden).
+   beats: Ansagen im Takt, [Wort, Anteil an der Wiederholung]. */
+const TIMER_PLANS = {
+  gehen:            { mode: "time", min: 30 },
+  cycling:          { mode: "time", min: 30 },
+  rudergeraet:      { mode: "time", min: 10 },
+  transversus:      { mode: "hold", sets: 10, secs: 10, rest: 4 },
+  becken_kippen:    { mode: "reps", sets: 1, reps: 10, pace: 5, rest: 20, beats: [["kippen", 0.3], ["aufrichten", 0.3], ["bleiben", 0.4]] },
+  bauchatmung:      { mode: "reps", sets: 1, reps: 12, pace: 10, rest: 20, beats: [["einatmen", 0.4], ["ausatmen", 0.6]] },
+  hueftbeuger:      { mode: "hold", sets: 2, secs: 30, side: "each", rest: 5 },
+  curl_up:          { mode: "hold", series: [5, 3, 1], secs: 10, gap: 3, rest: 15 },
+  seitplanke:       { mode: "hold", sets: 3, secs: 30, side: "each", rest: 10 },
+  vierfuessler_diagonal: { mode: "hold", series: [5, 3, 1], secs: 10, side: "each", gap: 3, rest: 10 },
+  kaefer:           { mode: "reps", sets: 3, reps: 8, side: "alt", pace: 6, rest: 20, beats: [["strecken", 0.25], ["halten", 0.5], ["zurück", 0.25]] },
+  schulterbruecke:  { mode: "reps", sets: 3, reps: 12, pace: 6, rest: 20, beats: [["hoch", 0.25], ["halten", 0.5], ["ablegen", 0.25]] },
+  kniebeugen:       { mode: "reps", sets: 3, reps: 15, pace: 4, rest: 30, beats: [["runter", 0.5], ["hoch", 0.5]], fig: "squat" },
+  rudern_band:      { mode: "reps", sets: 3, reps: 15, pace: 5, rest: 30, beats: [["ziehen", 0.25], ["halten", 0.4], ["zurück", 0.35]] },
+  fersen_tippen:    { mode: "reps", sets: 3, reps: 10, side: "alt", pace: 3, rest: 20, beats: [["senken", 0.5], ["zurück", 0.5]] },
+  planke:           { mode: "hold", series: [5, 3, 1], secs: 10, gap: 3, rest: 15 },
+  liegestuetze:     { mode: "reps", sets: 3, reps: 12, pace: 4, rest: 30, beats: [["runter", 0.5], ["hoch", 0.5]], fig: "pushup" },
+  beindrehen_seite: { mode: "reps", sets: 3, reps: 15, side: "each", pace: 3, rest: 10, beats: [["hoch", 0.5], ["ab", 0.5]] },
+  beinpresse:       { mode: "reps", sets: 3, reps: 15, pace: 4, rest: 60, beats: [["drücken", 0.5], ["zurück", 0.5]] },
+  adduktoren:       { mode: "reps", sets: 3, reps: 15, pace: 4, rest: 60, beats: [["zusammen", 0.5], ["zurück", 0.5]] },
+  abduktoren:       { mode: "reps", sets: 3, reps: 15, pace: 4, rest: 60, beats: [["auseinander", 0.5], ["zurück", 0.5]] },
+  rudern_seilzug:   { mode: "reps", sets: 3, reps: 12, pace: 4, rest: 60, beats: [["ziehen", 0.5], ["zurück", 0.5]] },
+  latzug:           { mode: "reps", sets: 3, reps: 12, pace: 4, rest: 60, beats: [["ziehen", 0.5], ["zurück", 0.5]] },
+  stretching:       { mode: "time", min: 10 },
+  oberschenkel_hinten: { mode: "hold", sets: 2, secs: 45, side: "each", rest: 5 },
+  oberschenkel_vorne:  { mode: "hold", sets: 2, secs: 45, side: "each", rest: 5 },
+  gesaess_dehnung:  { mode: "hold", sets: 2, secs: 45, side: "each", rest: 5 },
+  wade:             { mode: "hold", sets: 2, secs: 45, side: "each", rest: 5 },
+  stretching_seite: { mode: "hold", sets: 2, secs: 30, side: "each", rest: 5 },
+  pilates:          { mode: "time", min: 30 },
+  yoga:             { mode: "time", min: 30 },
+};
+const TIMER_READY = 5;   // Sekunden zum Einnehmen der Position
+const TIMER_SWITCH = 5;  // Sekunden zum Seitenwechsel
+/* Was sich einstellen lässt: [Name, Einheit, kleinster, größter Wert, Schritt] */
+const TIMER_FIELDS = {
+  sets: ["Sätze", "", 1, 12, 1], reps: ["Wdh. je Satz", "", 1, 50, 1], secs: ["Halten", " Sek.", 5, 300, 5],
+  min: ["Dauer", " Min.", 1, 180, 5], pace: ["Tempo je Wdh.", " Sek.", 2, 15, 1], rest: ["Pause", " Sek.", 0, 180, 5],
+};
+function timerFieldsOf(p) {
+  return p.mode === "time" ? ["min"] : p.mode === "hold" ? (p.series ? ["secs", "rest"] : ["sets", "secs", "rest"]) : ["sets", "reps", "pace", "rest"];
+}
+/* Ablauf als Liste von Abschnitten: Vorlauf, Arbeit, Pause. Aus der verstrichenen Zeit ergibt sich alles. */
+function timerSegments(p) {
+  const segs = [];
+  let t = 0;
+  const add = s => { s.t0 = t; t += s.dur; segs.push(s); };
+  const rest = (dur, kind) => { if (dur > 0) add({ kind: "pause", dur, why: kind }); };
+  if (p.mode === "time") { add({ kind: "work", dur: p.min * 60, set: 1, group: 0 }); return segs; }
+  add({ kind: "ready", dur: TIMER_READY });
+  const series = p.series || Array(p.sets).fill(1);
+  const sides = p.side === "each" ? ["rechts", "links"] : [null];
+  series.forEach((holds, si) => {
+    sides.forEach((side, k) => {
+      if (p.mode === "reps") {
+        add({ kind: "work", dur: p.reps * (p.side === "alt" ? 2 : 1) * p.pace, side, set: si + 1, group: si });
+      } else {
+        for (let i = 0; i < holds; i++) {
+          add({ kind: "work", dur: p.secs, side, set: si + 1, hold: i + 1, holds, group: si });
+          if (i < holds - 1) rest(p.gap || 0, "gap");
+        }
+      }
+      if (k < sides.length - 1) rest(TIMER_SWITCH, "side");
+    });
+    if (si < series.length - 1) rest(p.side === "each" ? Math.max(p.rest, TIMER_SWITCH) : p.rest, "set");
+  });
+  return segs;
+}
+function timerTotal(segs) { const l = segs[segs.length - 1]; return l.t0 + l.dur; }
+/* Kurztext: "3 × 30 Sek. je Seite" */
+function timerText(p) {
+  const side = p.side ? " je Seite" : "";
+  if (p.mode === "time") return p.min + " Min.";
+  if (p.mode === "hold") return (p.series ? p.series.join("-") : p.sets) + " × " + p.secs + " Sek." + side;
+  return (p.sets > 1 ? p.sets + " × " + p.reps : p.reps + " Wdh.") + side;
+}
+function timerRowText(p) {
+  return timerText(p) + (p.mode === "time" ? "" : " · " + Math.max(1, Math.round(timerTotal(timerSegments(p)) / 60)) + " Min.");
+}
+
 /* Tages-Soll ab SOLL_WECHSEL: so viele Übungen wie das Kern-Programm hat. Jede Übung der Liste
    zählt dafür (z. B. im Studio Beinpresse statt Kniebeugen) – nur die Extras geben stattdessen Bonus. */
 const KERN_IDS = EXERCISES.filter(ex => ex.level === "kern").map(ex => ex.id);
@@ -1278,14 +1520,7 @@ function celebrate(id, count) {
   document.getElementById("celTitle").textContent = MILESTONE_TITLES[count] || "Serien-Held";
   document.getElementById("celEx").textContent = ex ? ex.name : "";
 
-  const colors = ["#f5b82e", "#e5484d", "#46c793", "#3570c9", "#8459c4", "#ff8a95"];
-  let bits = "";
-  for (let i = 0; i < 36; i++) {
-    bits += '<i style="left:' + (Math.random() * 100).toFixed(1) + "%;background:" + colors[i % colors.length] +
-      ";--dur:" + (1.6 + Math.random() * 1.3).toFixed(2) + "s;--delay:" + (Math.random() * 0.4).toFixed(2) +
-      "s;--drift:" + Math.round(Math.random() * 120 - 60) + "px;--spin:" + Math.round(Math.random() * 1080 - 540) + 'deg"></i>';
-  }
-  document.getElementById("confetti").innerHTML = bits;
+  document.getElementById("confetti").innerHTML = confettiHTML();
   document.getElementById("celebrate").hidden = false;
   clearTimeout(celTimer);
   celTimer = setTimeout(hideCelebration, 5000);
@@ -1312,7 +1547,15 @@ EXERCISES.forEach(ex => {
   const row = document.createElement("div");
   row.className = "exercise";
   row.innerHTML = exerciseInnerHTML(ex);
-  row.addEventListener("click", () => {
+  // Kreis = direkt abhaken, der Rest der Zeile startet den Timer
+  const box = row.querySelector(".checkbox"), hit = document.createElement("div");
+  hit.className = "checkbox-hit";
+  hit.setAttribute("role", "checkbox");
+  hit.setAttribute("aria-label", ex.name + " abhaken");
+  box.replaceWith(hit); hit.appendChild(box);
+  row.querySelector(".ex-text").insertAdjacentHTML("beforeend", '<div class="tm-go"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1v10l9-5z"/></svg><span></span></div>');
+  row.addEventListener("click", ev => {
+    if (!ev.target.closest(".checkbox-hit")) { openTimer(ex.id); return; }
     const before = streakInfo(ex.id).count;
     toggleIn(entry(todayKey()).done, ex.id);
     save();
@@ -1758,6 +2001,7 @@ function renderToday() {
   const e = data[todayKey()] || { done: [], factors: [] };
   [...listEl.children].forEach(row => row.classList.toggle("done", e.done.includes(row.dataset.id)));
   listEl.querySelectorAll(".exercise").forEach(row => {
+    row.querySelector(".checkbox-hit").setAttribute("aria-checked", row.classList.contains("done"));
     const chip = row.querySelector(".streak-chip");
     const { count, active } = streakInfo(row.dataset.id);
     if (count >= 2) {
@@ -2949,6 +3193,325 @@ window.addEventListener("pageshow", refreshAll);
 
 renderHeader();
 renderToday();
+
+/* ---------- Übungs-Timer: antippen, mitmachen, abgehakt ---------- */
+const TIMER_KEY = "rueckenfit-timer-v1";      // eigene Einstellungen, getrennt von den Trainingsdaten
+const TIMER_RUN_KEY = "rueckenfit-timer-lauf"; // laufende Minuten-Übung (Gehen …), falls iOS die App zwischendurch beendet
+const TIMER_COLORS = { mobil: "#08788e", dehnen: "#7a4fbb", kraft: "#b94f1e", workout: "#2f66b8" };
+const TM_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>';
+const TM_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>';
+const TM_PRAISE = ["Stark!", "Sauber!", "Weiter so!", "Läuft!", "Super gehalten!", "Klasse!"];
+const tmEl = id => document.getElementById(id);
+const tmClock = s => { s = Math.max(0, Math.ceil(s - 0.001)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+
+let tmPrefs = { plans: {}, sound: true };
+try { const p = JSON.parse(localStorage.getItem(TIMER_KEY)); if (p && typeof p === "object") tmPrefs = { plans: p.plans || {}, sound: p.sound !== false }; } catch (e) {}
+function tmSavePrefs() { try { localStorage.setItem(TIMER_KEY, JSON.stringify(tmPrefs)); } catch (e) {} }
+function timerPlan(id) {
+  const p = Object.assign({}, TIMER_PLANS[id]), own = tmPrefs.plans[id] || {};
+  timerFieldsOf(p).forEach(f => { const F = TIMER_FIELDS[f]; if (Number.isFinite(own[f])) p[f] = Math.min(F[3], Math.max(F[2], own[f])); });
+  return p;
+}
+
+/* Töne: kurz und freundlich, stören laufende Musik nicht; der Stummschalter gilt */
+let tmAudio = null;
+function tmUnlockAudio() {
+  if (!tmPrefs.sound) return;
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = "ambient";
+    tmAudio = tmAudio || new (window.AudioContext || window.webkitAudioContext)();
+    if (tmAudio.state !== "running") tmAudio.resume();
+  } catch (e) {}
+}
+function tmTone(freq, at, len, vol) {
+  if (!tmPrefs.sound || !tmAudio || tmAudio.state !== "running") return;
+  const t = tmAudio.currentTime + at, o = tmAudio.createOscillator(), g = tmAudio.createGain();
+  o.type = "triangle"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  o.connect(g).connect(tmAudio.destination); o.start(t); o.stop(t + len + 0.02);
+}
+const TM_SOUNDS = {
+  go:   () => { tmTone(660, 0, 0.12, 0.3); tmTone(990, 0.1, 0.26, 0.35); },
+  rest: () => { tmTone(660, 0, 0.14, 0.28); tmTone(440, 0.12, 0.28, 0.28); },
+  tick: () => tmTone(520, 0, 0.08, 0.2),
+  rep:  () => tmTone(780, 0, 0.09, 0.24),
+  beat: () => tmTone(440, 0, 0.06, 0.1),
+  win:  () => [523, 659, 784, 1047].forEach((f, i) => tmTone(f, i * 0.11, i === 3 ? 0.6 : 0.2, 0.32)),
+};
+function tmFeel(sound, buzz) { TM_SOUNDS[sound](); if (buzz && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(buzz); }
+
+/* Bildschirm anlassen */
+let tmLock = null;
+async function tmKeepAwake() {
+  if (!tmRun || tmRun.finished || document.hidden) return;
+  if (!("wakeLock" in navigator)) { tmEl("tmNote").textContent = "Dein iPhone-System ist zu alt, um den Bildschirm anzulassen (nötig: iOS 18.4)."; return; }
+  if (tmLock && !tmLock.released) return;
+  try { tmLock = await navigator.wakeLock.request("screen"); tmEl("tmNote").textContent = ""; if (!tmRun || tmRun.finished) tmReleaseLock(); }
+  catch (e) { tmEl("tmNote").textContent = "Der Bildschirm könnte ausgehen – Stromsparmodus ausschalten hilft."; }
+}
+function tmReleaseLock() { if (tmLock) { tmLock.release().catch(() => {}); tmLock = null; } }
+
+let tmRun = null, tmRaf = 0;
+function tmPos() { return tmRun.base + (tmRun.startedAt ? (Date.now() - tmRun.startedAt) / 1000 : 0); }
+function tmSegAt(pos) { const s = tmRun.segs; let i = s.length - 1; while (i > 0 && s[i].t0 > pos) i--; return i; }
+function tmPersist() {
+  try {
+    if (tmRun && !tmRun.finished && tmRun.plan.mode === "time") localStorage.setItem(TIMER_RUN_KEY, JSON.stringify({ id: tmRun.id, base: tmRun.base, startedAt: tmRun.startedAt }));
+    else localStorage.removeItem(TIMER_RUN_KEY);
+  } catch (e) {}
+}
+
+function openTimer(id, resume) {
+  const ex = EXERCISES.find(x => x.id === id), plan = timerPlan(id), segs = timerSegments(plan);
+  tmUnlockAudio();
+  tmRun = { id, ex, plan, segs, total: timerTotal(segs), base: resume ? resume.base : 0, startedAt: resume ? resume.startedAt : Date.now(),
+    seg: -1, sec: -1, beat: -1, num: "", openedAt: Date.now(), finished: false, praise: "", sheet: false };
+  const root = tmEl("tm");
+  root.classList.remove("finished", "paused");
+  root.style.setProperty("--tm", TIMER_COLORS[ICONS[id].cat]);
+  tmEl("tmIcon").innerHTML = exerciseIconSVG(id);
+  tmEl("tmName").textContent = ex.name;
+  tmEl("tmNote").textContent = "";
+  tmEl("tmConfetti").innerHTML = "";
+  tmEl("tmSheet").hidden = true;
+  const work = segs.filter(s => s.kind === "work");
+  tmRun.pills = [];
+  tmEl("tmPills").innerHTML = work.length < 2 ? "" : work.map((s, i) => '<i class="' + (i && (s.group !== work[i - 1].group || (s.holds > 1 && s.side !== work[i - 1].side)) ? "gap" : "") + '"><b></b></i>').join("");
+  tmRun.pills = [...tmEl("tmPills").children];
+  tmEl("tmFig").hidden = !plan.fig;
+  tmEl("tmFig").innerHTML = plan.fig ? tmSpriteHTML(plan.fig) : "";
+  root.hidden = false;
+  document.body.classList.add("tm-open");
+  root.focus({ preventScroll: true });
+  tmPersist(); tmKeepAwake(); tmFrame();
+}
+function closeTimer() {
+  cancelAnimationFrame(tmRaf);
+  tmRun = null; tmPersist(); tmReleaseLock();
+  tmEl("tm").hidden = true;
+  tmEl("tmConfetti").innerHTML = "";
+  document.body.classList.remove("tm-open");
+}
+
+/* Männchen: eine Wiederholung = die ersten 24 Bilder, im Takt des Timers */
+function tmSpriteHTML(name) {
+  const A = BF_ANIMS[name];
+  return '<div class="tm-sprite" style="aspect-ratio:' + A.w + "/" + A.h + ";background-image:url(figur/bf_" + name + ".webp);background-size:" +
+    A.cols * 100 + "% " + Math.ceil(A.n / A.cols) * 100 + '%"></div>';
+}
+function tmSprite(box, name, frame) {
+  const A = BF_ANIMS[name], rows = Math.ceil(A.n / A.cols), el = box.firstChild;
+  el.style.backgroundPosition = (frame % A.cols) / (A.cols - 1) * 100 + "% " + Math.floor(frame / A.cols) / (rows - 1) * 100 + "%";
+}
+
+function tmSet(id, text) { const e = tmEl(id); if (e.textContent !== text) e.textContent = text; }
+/* Was als Nächstes kommt, für die Pause */
+function tmNextText(i) {
+  const n = tmRun.segs[i + 1], p = tmRun.plan;
+  if (!n) return "";
+  const parts = [];
+  if (n.side) parts.push(n.side === "rechts" ? "rechte Seite" : "linke Seite");
+  const sets = p.series ? p.series.length : p.sets;
+  if (sets > 1) parts.push("Satz " + n.set + " von " + sets);
+  return parts.join("\n");
+}
+function tmFrame() {
+  cancelAnimationFrame(tmRaf);
+  if (!tmRun || tmRun.finished) return;
+  const R = tmRun, p = R.plan, pos = tmPos();
+  if (pos >= R.total) { tmFinish(R.startedAt ? R.startedAt + (R.total - R.base) * 1000 : Date.now()); return; }
+  const i = tmSegAt(pos), s = R.segs[i], el = pos - s.t0, left = s.dur - el, frac = Math.min(1, el / s.dur);
+  const root = tmEl("tm"), paused = !R.startedAt;
+
+  if (i !== R.seg) {  // neuer Abschnitt
+    const first = R.seg < 0;
+    if (s.kind === "work") { tmFeel("go", 60); }
+    else if (!first && s.why !== "gap") { tmFeel("rest", [40, 60, 40]); R.praise = TM_PRAISE[Math.floor(Math.random() * TM_PRAISE.length)]; }
+    else if (!first) tmFeel("rep", 30);
+    R.seg = i; R.sec = -1; R.beat = -1;
+    root.dataset.kind = s.kind;
+  }
+  root.classList.toggle("paused", paused);
+  const main = paused ? TM_PLAY : TM_PAUSE;
+  if (R.main !== main) { R.main = main; tmEl("tmMain").innerHTML = main; tmEl("tmMain").setAttribute("aria-label", paused ? "Weiter" : "Pause"); }
+
+  // Balken: in der Arbeit füllt er sich, in der Pause läuft er leer
+  const bar = s.kind === "work" ? frac : 1 - frac;
+  tmEl("tmFill").style.transform = "scaleX(" + bar.toFixed(4) + ")";
+  tmEl("tmEdge").style.transform = "translateX(" + (bar * root.clientWidth).toFixed(1) + "px)";
+  let w = 0;
+  R.segs.forEach((q, j) => {
+    if (q.kind !== "work") return;
+    const pill = R.pills[w++];
+    if (!pill) return;
+    const v = j < i ? 1 : j === i ? frac : 0;
+    pill.firstChild.style.width = v * 100 + "%";
+    pill.classList.toggle("full", v === 1);
+  });
+  tmSet("tmLeft", "noch " + tmClock(R.total - pos));
+
+  const sec = Math.ceil(left - 0.001), secNew = sec !== R.sec;
+  R.sec = sec;
+  let num = "", side = "", of = "", cue = "", long = false;
+  if (s.kind === "work") {
+    side = s.side ? (s.side === "rechts" ? "Rechte Seite" : "Linke Seite") : "";
+    if (p.mode === "reps") {
+      const count = Math.round(s.dur / p.pace), r = Math.min(count - 1, Math.floor(el / p.pace)), q = el / p.pace - r;
+      const shown = p.side === "alt" ? Math.floor(r / 2) + 1 : r + 1;
+      if (p.side === "alt") side = r % 2 ? "Links" : "Rechts";
+      num = String(shown);
+      of = "von " + p.reps + (p.side === "alt" ? " je Seite" : "");
+      let b = 0, sum = 0;
+      while (b < p.beats.length - 1 && q >= sum + p.beats[b][1] - 1e-9) sum += p.beats[b++][1];
+      cue = p.beats[b][0];
+      const key = r * 10 + b;
+      if (key !== R.beat) { if (R.beat >= 0 && !paused) tmFeel(b === 0 ? "rep" : "beat", b === 0 ? 20 : 0); R.beat = key; }
+      if (p.fig) tmSprite(tmEl("tmFig"), p.fig, Math.min(23, Math.floor(q * 24)));
+    } else if (p.mode === "time") {
+      num = tmClock(Math.floor(el) + 0.001 > el ? el : Math.floor(el)); long = true;
+      of = "von " + p.min + " Min.";
+      cue = frac >= 0.9 ? "Gleich geschafft!" : frac >= 0.5 && frac < 0.55 ? "Halbzeit!" : "";
+    } else {
+      num = String(Math.max(1, Math.ceil(el)));
+      of = "von " + p.secs + " Sek.";
+      cue = left <= 5 && s.dur > 10 ? "Gleich geschafft!" : s.holds > 1 ? s.hold + ". von " + s.holds + " Mal" : el > 1 && frac >= 0.5 && frac < 0.62 && s.dur >= 20 ? "Halbzeit!" : "Halten";
+      if (secNew && sec <= 3 && el > 0.5 && !paused) tmFeel("tick");
+    }
+  } else {
+    num = String(sec);
+    side = s.kind === "ready" ? "Mach Dich bereit" : s.why === "side" ? "Seite wechseln" : s.why === "gap" ? "Kurz lösen" : R.praise + " Pause";
+    const next = tmNextText(i);
+    cue = s.why === "gap" ? "" : next ? "Gleich: " + next : "";
+    if (secNew && sec <= 3 && !paused && s.why !== "gap") tmFeel("tick");
+    if (p.fig) tmSprite(tmEl("tmFig"), p.fig, 0);
+  }
+  if (paused) { side = "Angehalten"; cue = "Tippen zum Weitermachen"; }
+  const n = tmEl("tmNum");
+  if (num !== R.num) {
+    R.num = num; n.textContent = num; n.classList.toggle("long", long);
+    if (p.mode === "reps" && s.kind === "work") { n.classList.remove("bump"); void n.offsetWidth; n.classList.add("bump"); }
+  }
+  tmSet("tmSide", side); tmSet("tmOf", of); tmSet("tmCue", cue);
+  tmRaf = requestAnimationFrame(tmFrame);
+}
+
+function tmPause() { if (tmRun && tmRun.startedAt) { tmRun.base = tmPos(); tmRun.startedAt = null; tmPersist(); tmFrame(); } }
+function tmResume() { if (tmRun && !tmRun.startedAt) { tmRun.startedAt = Date.now(); tmUnlockAudio(); tmPersist(); tmKeepAwake(); tmFrame(); } }
+function tmToggle() { if (!tmRun || tmRun.finished || tmRun.sheet || Date.now() - tmRun.openedAt < 500) return; tmRun.startedAt ? tmPause() : tmResume(); }
+function tmSeek(pos) { tmRun.base = pos; if (tmRun.startedAt) tmRun.startedAt = Date.now(); tmPersist(); tmFrame(); }
+function tmSkip() { const s = tmRun.segs[tmSegAt(tmPos())]; tmUnlockAudio(); tmSeek(s.t0 + s.dur); }
+function tmPrev() {
+  const pos = tmPos(), i = tmSegAt(pos), s = tmRun.segs[i];
+  let j = i;
+  if (s.kind !== "work" || pos - s.t0 < 2) do j--; while (j > 0 && tmRun.segs[j].kind !== "work");
+  tmSeek(tmRun.segs[Math.max(0, j)].t0);
+}
+
+/* Nächste offene Kern-Übung in der Reihenfolge der Liste */
+function tmNextExercise(id) {
+  const done = new Set((data[todayKey()] || { done: [] }).done);
+  if (done.has("cycling")) done.add("gehen");
+  const kern = EXERCISES.filter(ex => ex.level === "kern"), at = EXERCISES.findIndex(x => x.id === id);
+  return kern.find(ex => EXERCISES.indexOf(ex) > at && !done.has(ex.id)) || kern.find(ex => !done.has(ex.id)) || null;
+}
+function tmFinish(endMs) {
+  const R = tmRun, key = dateKey(new Date(endMs));
+  R.finished = true;
+  tmPersist(); tmReleaseLock();
+  const before = streakInfo(R.id).count, e = entry(key);
+  if (!e.done.includes(R.id)) { e.done.push(R.id); save(); }
+  renderToday();
+  const s = streakInfo(R.id);
+  tmSet("tmWhat", R.ex.name + " · " + timerText(R.plan));
+  const title = s.count > before && MILESTONES.includes(s.count) ? " – " + (MILESTONE_TITLES[s.count] || "Serien-Held") : "";
+  tmSet("tmStreak", s.active && s.count >= 2 ? "🔥 " + s.count + " Tage am Stück" + title : "");
+  const n = requiredDone(data[todayKey()], todayKey()), total = requiredTotal(todayKey());
+  tmEl("tmDayFill").style.width = Math.max(0, n - 1) / total * 100 + "%";
+  tmSet("tmDayText", n >= total ? "Tages-Soll geschafft! 🎉" : n + " von " + total + " Übungen heute");
+  const next = tmNextExercise(R.id), btn = tmEl("tmNext");
+  btn.innerHTML = next ? "Weiter: " + next.name + "<small>" + timerRowText(timerPlan(next.id)) + "</small>" : "Fertig für heute";
+  btn.onclick = () => next ? openTimer(next.id) : closeTimer();
+  tmEl("tmBack").hidden = !next;
+  const root = tmEl("tm");
+  root.classList.add("finished"); root.classList.remove("paused");
+  tmEl("tmEndFig").innerHTML = tmSpriteHTML("cheer");
+  tmEl("tmConfetti").innerHTML = confettiHTML();
+  tmFeel("win", [60, 50, 60, 50, 140]);
+  requestAnimationFrame(() => { tmEl("tmDayFill").style.width = n / total * 100 + "%"; });
+  const t0 = performance.now(), A = BF_ANIMS.cheer, still = bfStage.reduce;
+  const dance = now => {
+    if (tmRun !== R) return;
+    tmSprite(tmEl("tmEndFig"), "cheer", still ? 8 : Math.floor((now - t0) / 1000 * A.fps) % A.n);
+    if (!still) tmRaf = requestAnimationFrame(dance);
+  };
+  dance(t0);
+}
+
+/* Einstellen: große Plus/Minus-Tasten, gilt ab sofort für diese Übung */
+function tmOpenSheet() {
+  tmPause(); tmRun.sheet = true;
+  const id = tmRun.id, draft = timerPlan(id), fields = timerFieldsOf(draft), box = tmEl("tmSheet"), before = JSON.stringify(draft);
+  const draw = () => {
+    box.innerHTML = "<h3>" + tmRun.ex.name + "</h3>" + fields.map(f => '<div class="tm-step"><span>' + TIMER_FIELDS[f][0] + '</span><button data-f="' + f + '" data-d="-1" aria-label="' + TIMER_FIELDS[f][0] + ' weniger">−</button><output>' +
+      draft[f] + TIMER_FIELDS[f][1] + '</output><button data-f="' + f + '" data-d="1" aria-label="' + TIMER_FIELDS[f][0] + ' mehr">+</button></div>').join("") +
+      '<div class="tm-step"><span>Töne</span><button class="tm-snd" data-snd="1">' + (tmPrefs.sound ? "🔊 An" : "🔇 Aus") + "</button></div>" +
+      '<div class="tm-sum">' + timerRowText(draft) + '</div><button class="tm-apply">Übernehmen</button><button class="tm-reset">Zurück auf Vorschlag</button>';
+  };
+  draw();
+  box.hidden = false;
+  box.onclick = ev => {
+    const b = ev.target.closest("button");
+    if (!b) return;
+    if (b.dataset.f) {
+      const F = TIMER_FIELDS[b.dataset.f], v = draft[b.dataset.f], d = +b.dataset.d, step = F[4];
+      const to = d > 0 ? Math.floor(v / step) * step + step : Math.ceil(v / step) * step - step;
+      draft[b.dataset.f] = Math.min(F[3], Math.max(F[2], to)); draw(); return;
+    }
+    if (b.dataset.snd) { tmPrefs.sound = !tmPrefs.sound; tmSavePrefs(); tmUnlockAudio(); tmFeel("rep"); draw(); return; }
+    if (b.classList.contains("tm-reset")) { Object.assign(draft, TIMER_PLANS[id]); draw(); return; }
+    box.hidden = true; tmRun.sheet = false;
+    if (JSON.stringify(draft) === before) { tmResume(); return; }
+    const own = {};
+    fields.forEach(f => { if (draft[f] !== TIMER_PLANS[id][f]) own[f] = draft[f]; });
+    if (Object.keys(own).length) tmPrefs.plans[id] = own; else delete tmPrefs.plans[id];
+    tmSavePrefs(); tmRowTexts(); openTimer(id);
+  };
+}
+function tmRowTexts() {
+  listEl.querySelectorAll(".exercise").forEach(row => { row.querySelector(".tm-go span").textContent = timerRowText(timerPlan(row.dataset.id)); });
+}
+function confettiHTML() {
+  const colors = ["#f5b82e", "#e5484d", "#46c793", "#3570c9", "#8459c4", "#ff8a95"];
+  let bits = "";
+  for (let i = 0; i < 36; i++) {
+    bits += '<i style="left:' + (Math.random() * 100).toFixed(1) + "%;background:" + colors[i % colors.length] +
+      ";--dur:" + (1.6 + Math.random() * 1.3).toFixed(2) + "s;--delay:" + (Math.random() * 0.4).toFixed(2) +
+      "s;--drift:" + Math.round(Math.random() * 120 - 60) + "px;--spin:" + Math.round(Math.random() * 1080 - 540) + 'deg"></i>';
+  }
+  return bits;
+}
+
+tmEl("tmStage").addEventListener("click", tmToggle);
+tmEl("tmMain").addEventListener("click", tmToggle);
+tmEl("tmSkip").addEventListener("click", tmSkip);
+tmEl("tmPrev").addEventListener("click", tmPrev);
+tmEl("tmCancel").addEventListener("click", closeTimer);
+tmEl("tmBack").addEventListener("click", closeTimer);
+tmEl("tmSet").addEventListener("click", tmOpenSheet);
+tmEl("tmDone").addEventListener("click", () => tmFinish(Date.now()));
+document.addEventListener("keydown", ev => { if (ev.key === "Escape" && tmRun) closeTimer(); });
+document.addEventListener("visibilitychange", () => {
+  if (!tmRun || tmRun.finished) return;
+  if (document.hidden) { if (tmRun.plan.mode !== "time") tmPause(); }  // Halte- und Takt-Übungen warten auf Dich
+  else { tmKeepAwake(); tmFrame(); }
+});
+tmRowTexts();
+/* Gehen & Co. nach einem Neustart der App fortsetzen */
+try {
+  const run = JSON.parse(localStorage.getItem(TIMER_RUN_KEY));
+  if (run && TIMER_PLANS[run.id] && TIMER_PLANS[run.id].mode === "time" && Number.isFinite(run.base) &&
+      (run.startedAt === null || Date.now() - run.startedAt < 6 * 3600e3)) openTimer(run.id, run);
+} catch (e) {}
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});

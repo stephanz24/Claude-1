@@ -72,6 +72,9 @@ ios/
   RueckenFit/
     RueckenFitApp.swift        Einstieg, Tabs
     Models/Catalog.swift       Übungen, Notizen, Farben
+    Models/TimerPlan.swift     Vorgaben und Ablauf des Übungs-Timers (wie Web-App)
+    Models/WorkoutTimer.swift  Laufender Timer, Töne, Vibration, Bildschirm anlassen
+    Views/WorkoutTimerView.swift  Vollbild-Timer, Einstellen, „Geschafft!“
     Models/DayEntry.swift      Ein Tag; Datums-Schlüssel "yyyy-MM-dd"
     Models/Store.swift         Speichern (JSON), Booster-Rechnung, Import/Export
     Views/TodayView.swift      Heute

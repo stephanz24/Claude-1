@@ -8,6 +8,7 @@ struct SelectedDay: Identifiable {
 struct OverviewView: View {
     @Environment(Store.self) private var store
     @Environment(Celebration.self) private var celebration
+    @Environment(WorkoutTimer.self) private var workout
     @State private var monthStart: Date = DayKey.startOfMonth(Date())
     @State private var selected: SelectedDay? = nil
 
@@ -38,6 +39,7 @@ struct OverviewView: View {
             DayEditorView(key: day.key)
                 .environment(store)
                 .environment(celebration)
+                .environment(workout)
                 .presentationDragIndicator(.visible)
         }
     }

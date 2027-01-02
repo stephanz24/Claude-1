@@ -18,6 +18,12 @@ jobs:
       - name: Xcode-Version
         run: xcodebuild -version
 
+      - name: Timer rechnet wie die Web-App
+        run: |
+          cd ios
+          swiftc RueckenFit/Models/TimerPlan.swift Pruefung/main.swift -o "$RUNNER_TEMP/timercheck"
+          "$RUNNER_TEMP/timercheck" Pruefung/timer-erwartet.txt
+
       - name: Bauen für den iOS-Simulator
         run: |
           set -o pipefail
@@ -31,6 +37,38 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             build 2>&1 | tee build.log | grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)|\*\* " || true
           grep -q "BUILD SUCCEEDED" build.log
+
+      - name: Im Simulator starten und Bildschirmfotos machen
+        timeout-minutes: 12
+        run: |
+          APP=$(find ios/build -maxdepth 2 -name RueckenFit.app | head -1)
+          ID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP/Info.plist")
+          DEV=$(xcrun simctl list devices available | grep -E "iPhone 1[67]" | head -1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl bootstatus "$DEV" -b > /dev/null
+          xcrun simctl install "$DEV" "$APP"
+          mkdir -p fotos
+          foto() { # Name, Übung, Sekunde
+            xcrun simctl launch --terminate-running-process "$DEV" "$ID" ${2:+-timer $2 -timerAb $3} > /dev/null
+            sleep 5
+            # Läuft die App noch? Sonst ist sie abgestürzt
+            xcrun simctl spawn "$DEV" launchctl list | grep -q "$ID" || { echo "error: App beendet bei $1"; return 1; }
+            xcrun simctl io "$DEV" screenshot --type=jpeg "fotos/$1.jpg" > /dev/null 2>&1
+            echo "Foto $1"
+          }
+          foto liste
+          foto seitplanke seitplanke 18
+          foto pause seitplanke 31
+          foto kniebeugen kniebeugen 29
+          foto gehen gehen 600
+          foto fertig seitplanke 217
+
+      - name: Bildschirmfotos sichern
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bildschirmfotos
+          path: fotos
+          if-no-files-found: ignore
 
       - name: Build-Log sichern
         if: always()

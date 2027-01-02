@@ -27,6 +27,15 @@ installieren kannst. Kein App Store, kein Account, keine Kosten.
     hinten ★, Oberschenkel vorne, Gesäß-Dehnung (Figure 4), Wade dehnen,
     Stretching in die Seite
   - Workouts: Pilates (zählt als voller Tag), Yoga (Extra)
+- **Timer:** Übung antippen, und der Zähler läuft im Vollbild los: Der ganze
+  Bildschirm ist der Fortschrittsbalken, große Zahl für Sekunden oder
+  Wiederholungen, Ansagen für Seitenwechsel und Pausen, Töne und Vibration
+  (iPhone-App). Am Ende ist die Übung abgehakt, ein Tipp startet die nächste
+  offene Kern-Übung. Der Bildschirm bleibt an (Web-App: ab iOS 18.4). Bei
+  Kniebeugen und Liegestützen macht das Männchen im Takt mit. „Einstellen“ ändert
+  Sätze, Wiederholungen, Sekunden, Tempo und Pause je Übung (gespeichert unter
+  `rueckenfit-timer-v1`, getrennt von den Trainingsdaten). Der Kreis links hakt
+  sofort ab, ohne Timer. Beim Nachtragen gibt es keinen Timer.
 - **Frühere Übungen:** Sit-ups, Beinheben in Bauchlage und Superman sind
   seit dem 28. Dezember 2026 stillgelegt. Sie bleiben in Verlauf und
   Statistik (grau, „früher“); Tage davor werden weiter mit dem damaligen

@@ -1,0 +1,31 @@
+abduktoren|305|6|3|3 × 15 · 5 Min.
+adduktoren|305|6|3|3 × 15 · 5 Min.
+bauchatmung|125|2|1|12 Wdh. · 2 Min.
+becken_kippen|55|2|1|10 Wdh. · 1 Min.
+beindrehen_seite|310|12|6|3 × 15 je Seite · 5 Min.
+beinpresse|305|6|3|3 × 15 · 5 Min.
+curl_up|143|18|9|5-3-1 × 10 Sek. · 2 Min.
+cycling|1800|1|1|30 Min.
+fersen_tippen|225|6|3|3 × 10 je Seite · 4 Min.
+gehen|1800|1|1|30 Min.
+gesaess_dehnung|200|8|4|2 × 45 Sek. je Seite · 3 Min.
+hueftbeuger|140|8|4|2 × 30 Sek. je Seite · 2 Min.
+kaefer|333|6|3|3 × 8 je Seite · 6 Min.
+kniebeugen|245|6|3|3 × 15 · 4 Min.
+latzug|269|6|3|3 × 12 · 4 Min.
+liegestuetze|209|6|3|3 × 12 · 3 Min.
+oberschenkel_hinten|200|8|4|2 × 45 Sek. je Seite · 3 Min.
+oberschenkel_vorne|200|8|4|2 × 45 Sek. je Seite · 3 Min.
+pilates|1800|1|1|30 Min.
+planke|143|18|9|5-3-1 × 10 Sek. · 2 Min.
+rudergeraet|600|1|1|10 Min.
+rudern_band|290|6|3|3 × 15 · 5 Min.
+rudern_seilzug|269|6|3|3 × 12 · 4 Min.
+schulterbruecke|261|6|3|3 × 12 · 4 Min.
+seitplanke|220|12|6|3 × 30 Sek. je Seite · 4 Min.
+stretching|600|1|1|10 Min.
+stretching_seite|140|8|4|2 × 30 Sek. je Seite · 2 Min.
+transversus|141|20|10|10 × 10 Sek. · 2 Min.
+vierfuessler_diagonal|256|36|18|5-3-1 × 10 Sek. je Seite · 4 Min.
+wade|200|8|4|2 × 45 Sek. je Seite · 3 Min.
+yoga|1800|1|1|30 Min.
